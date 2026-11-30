@@ -70,3 +70,39 @@ Moved all Go sources/module/lint into backend; preserved CLI behavior. Systemati
 ### Next Steps
 
 - Implement HOSTSEC-04 domain/schema/ExecutionIntent from detailed WP1 plan; 03/42 remain partial, MVP overall partial.
+
+
+## Session 3: Collector MCP 与 SSH 失败证据边界修复
+<!-- trellis-session: v=2 fp=cc14282b88ef676d -->
+
+**Date**: 2026-11-30
+**Task**: Collector MCP 与 SSH 失败证据边界修复
+**Package**: backend
+**Branch**: `main`
+
+### Summary
+
+独立Collector/有界MCP、SSH总超时与失败原始证据、共享取消收尾及按证据聚合完整性；27本地门禁与独立审查通过，主控与43验收保持未完成。
+
+### Main Changes
+
+- Collector独立入口/依赖门禁、MCP有界单JSON、固定Node24 CI
+- SSH输出错误双通道、严格对端结果、取消证据落盘与完整性聚合修复
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `25428b2` | fix(hostsec): isolate collectors and retain bounded failure evidence |
+
+### Testing
+
+- [OK] 27本地门禁PASS，2条loopback E2E；旧代码回归和失败日志分别保留
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- 继续资源读取/聚合/IO硬预算与MCP协议PARTIAL缺口；43等待双架构多主机实际验收
