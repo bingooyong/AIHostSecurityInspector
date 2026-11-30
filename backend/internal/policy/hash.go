@@ -9,7 +9,7 @@ import (
 
 const (
 	PolicyID      = "hostsec-builtin"
-	PolicyVersion = "1.0"
+	PolicyVersion = "1.1"
 	canonicalV1   = "policy-canonical-v1"
 )
 

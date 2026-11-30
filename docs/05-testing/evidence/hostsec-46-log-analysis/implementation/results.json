@@ -1,0 +1,92 @@
+{
+  "status": "PARTIAL",
+  "scope": "Local fixed text log collector and registration only; no real host access, native journald decode, raw source preservation or dual-architecture runtime verification",
+  "results": [
+    {
+      "name": "logs-race",
+      "cmd": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/collector/linux",
+        "-run",
+        "^TestLog"
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "elapsed_seconds": 6.255,
+      "log": "docs/05-testing/evidence/hostsec-46-log-analysis/implementation/logs-race.log"
+    },
+    {
+      "name": "registration-race",
+      "cmd": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/policy",
+        "./internal/collectorcommand",
+        "./internal/orchestrator"
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "elapsed_seconds": 19.655,
+      "log": "docs/05-testing/evidence/hostsec-46-log-analysis/implementation/registration-race.log"
+    },
+    {
+      "name": "vet",
+      "cmd": [
+        "go",
+        "vet",
+        "./internal/collector/linux",
+        "./internal/policy",
+        "./internal/collectorcommand",
+        "./internal/orchestrator"
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "elapsed_seconds": 1.837,
+      "log": "docs/05-testing/evidence/hostsec-46-log-analysis/implementation/vet.log"
+    },
+    {
+      "name": "lint",
+      "cmd": [
+        "/Users/bingooyong/Code/01Code/github.com/bingooyong/AIHostSecurityInspector/build/tools/golangci-lint",
+        "run",
+        "./internal/collector/linux/...",
+        "./internal/policy/...",
+        "./internal/collectorcommand/...",
+        "./internal/orchestrator/..."
+      ],
+      "cwd": "backend",
+      "exit_code": 1,
+      "elapsed_seconds": 4.74,
+      "log": "docs/05-testing/evidence/hostsec-46-log-analysis/implementation/lint.log"
+    },
+    {
+      "name": "boundaries",
+      "cmd": [
+        "go",
+        "run",
+        "./tools/check-boundaries"
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "elapsed_seconds": 0.438,
+      "log": "docs/05-testing/evidence/hostsec-46-log-analysis/implementation/boundaries.log"
+    },
+    {
+      "name": "diff",
+      "cmd": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_seconds": 0.109,
+      "log": "docs/05-testing/evidence/hostsec-46-log-analysis/implementation/diff.log"
+    }
+  ]
+}

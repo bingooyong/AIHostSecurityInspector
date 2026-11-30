@@ -18,7 +18,7 @@ Go工程位于backend/（根无go.mod），目录权威见REPOSITORY-LAYOUT。Go
 
 ## Plan v1
 
-字段：schema_version、mode=READ_ONLY、dry_run=true、profile、hosts（ID/地址/transport）、modules、tools、approval_required、execution_ready=false、limits、estimated_impact、limitations。四种固定 Profile，modules 显式列出累积集合：quick 的七模块；standard 加 package_inventory/vulnerability_correlation/baseline_assessment/targeted_file_scan；deep 再加 file_integrity/yara_scan/log_analysis；IR 为定向事件采集范围，不默认扩大 deep。deep/IR approval_required=true。plan 不接审批 ID，无审批也能规划，但永远不能标 ready；审批将绑定计划哈希、目标、策略、时间窗、执行人且启动前再次授权。当前 CLI 无 scan 命令。
+字段：schema_version、mode=READ_ONLY、dry_run=true、profile、hosts（ID/地址/transport）、modules、tools、approval_required、execution_ready=false、limits、estimated_impact、limitations。四种固定 Profile，modules 显式列出累积集合：quick 的七模块；standard 加 package_inventory/vulnerability_correlation/baseline_assessment/targeted_file_scan/log_analysis；deep 再加 file_integrity/yara_scan，并使用经审批的扩展日志时间窗和跨源关联；IR 为定向事件采集范围，不默认扩大 deep。deep/IR approval_required=true。plan 不接审批 ID，无审批也能规划，但永远不能标 ready；审批将绑定计划哈希、目标、策略、时间窗、执行人且启动前再次授权。当前 CLI 无 scan 命令。内置 policy 版本为1.1；模块集合变化后旧计划必须重新生成。
 
 limits 至少包含超时、并发、最大文件数/大小、路径白名单和排除项、IO 上限、资源压力停止、维护窗口要求；首切片仅展示固定安全默认，不声称限额已执行。默认不扫描 DB/备份/网络挂载，全盘 / 不允许。
 
@@ -32,6 +32,6 @@ Go 单测资产重复/缺授权/strict host key/路径和目标注入/过大输�
 
 ## 显式operator试点的离线report-capture
 
-已实现`hostsec report-capture --file CAPTURE --host HOST_ID --scan-id SCAN_ID --collector-sha256 SHA --out NEW_ABS_DIR --json`。本机24MiB有界私有普通文件、精确字段/重复键/EOF、期望host/scan/hash、quick/固定七模块、每module2MiB canonical base64和错误状态校验，完整输入合法后才创建全新0700目录。只复用证据/规则/JSON+MD报告，不拨号/执行主机命令/AI Provider；stdout只返回summary计数/路径，raw/argv仅本机0600。cap自报metadata不等于来源签名。
+已实现`hostsec report-capture --file CAPTURE --host HOST_ID --scan-id SCAN_ID --collector-sha256 SHA --out NEW_ABS_DIR --json`。本机24MiB有界私有普通文件、精确字段/重复键/EOF、期望host/scan/hash、quick v1或standard v2固定模块、每module2MiB canonical base64和错误状态校验，完整输入合法后才创建全新0700目录。只复用证据/规则/JSON+MD报告并生成确定性 observations sidecar，不拨号/执行主机命令/AI Provider；stdout只返回summary计数/路径，raw/argv仅本机0600。cap自报metadata不等于来源签名。
 
-scripts/collect_authorized_pilot.py是当前用户明确授权的单主机operator-only试点运输，固定摘要+memfd/七模块+strictpin+私有短时plan；不是Agent/MCP/API任意执行入口，不解除产品loopback/nonroot默认、不开放hostsec scan。用户明确root只读例外只用于当前主机，不作全平台root策略。
+scripts/collect_authorized_pilot.py是当前用户明确授权的单主机operator-only试点运输，固定摘要+memfd+strictpin+私有短时plan（quick v1七模块或standard v2十模块）；不是Agent/MCP/API任意执行入口，不解除产品loopback/nonroot默认、不开放hostsec scan。用户明确root只读例外只用于当前主机，不作全平台root策略。

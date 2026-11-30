@@ -32,15 +32,18 @@ type serviceInventory struct {
 }
 
 type unitRecord struct {
-	Name        string `json:"name"`
-	Kind        string `json:"kind"`
-	State       string `json:"state"`
-	User        string `json:"user"`
-	ExecStart   string `json:"exec_start"`
-	Description string `json:"description"`
-	Owner       string `json:"owner"`
-	Mode        string `json:"mode"`
-	Source      string `json:"source"`
+	Name            string `json:"name"`
+	Kind            string `json:"kind"`
+	State           string `json:"state"`
+	User            string `json:"user"`
+	ExecStart       string `json:"exec_start"`
+	Description     string `json:"description"`
+	Owner           string `json:"owner"`
+	Mode            string `json:"mode"`
+	Source          string `json:"source"`
+	RuntimeState    string `json:"runtime_state"`
+	DropInsResolved bool   `json:"dropins_resolved"`
+	LinkTarget      string `json:"link_target,omitempty"`
 }
 
 type persistenceInventory struct {
@@ -125,6 +128,9 @@ func collectServices(ctx context.Context, system System, view fileView, result c
 		encoded, _ := toRecordMap(serviceInventory{Units: []unitRecord{}, Source: "none"})
 		result.Records = []map[string]any{encoded}
 		result.Completeness = domain.CompletenessUnavailable
+		if len(warnings) > 0 {
+			return system.finish(result, started, domain.CollectionNotAvailable, "SYSTEMD_SOURCES_UNAVAILABLE"), nil
+		}
 		return system.finish(result, started, domain.CollectionNotApplicable, "SYSTEMD_NOT_APPLICABLE"), nil
 	}
 	encoded, encodeErr := toRecordMap(serviceInventory{Units: services, Source: "unit_files"})
@@ -164,12 +170,57 @@ func readUnits(ctx context.Context, view fileView) ([]unitRecord, []string, []st
 	records := make([]unitRecord, 0)
 	refs := make([]string, 0)
 	warnings := make([]string, 0)
+	seen := map[string]bool{}
+	anySource := false
 	for _, dir := range []string{"etc/systemd/system", "usr/lib/systemd/system", "lib/systemd/system"} {
-		for _, path := range listDir(view, dir) {
+		entries, dirErr := view.ReadDir(dir)
+		if isContext(dirErr) {
+			return records, refs, warnings, dirErr
+		}
+		if dirErr != nil {
+			if !isNotExist(dirErr) {
+				warnings = append(warnings, dir+"_unreadable")
+			}
+			continue
+		}
+		anySource = true
+		for _, entry := range entries {
+			path := dir + "/" + entry.Name()
 			if err := ctx.Err(); err != nil {
 				return records, refs, warnings, err
 			}
 			if !strings.HasSuffix(path, ".service") && !strings.HasSuffix(path, ".timer") {
+				continue
+			}
+			if seen[entry.Name()] {
+				continue
+			}
+			seen[entry.Name()] = true
+			if len(records) >= 4096 {
+				warnings = append(warnings, "systemd_unit_record_limit")
+				return records, compactRefs(refs...), compactRefs(warnings...), nil
+			}
+			info, infoErr := view.Lstat(path)
+			if infoErr != nil {
+				warnings = append(warnings, path+"_metadata_unavailable")
+				continue
+			}
+			if info.Mode()&fs.ModeSymlink != 0 {
+				rec := unitRecord{Name: entry.Name(), Source: path, Kind: "service", State: "unit_symlink_unresolved", RuntimeState: "not_collected"}
+				if strings.HasSuffix(path, ".timer") {
+					rec.Kind = "timer"
+				}
+				rec.LinkTarget, _ = view.Readlink(path)
+				if rec.LinkTarget == "/dev/null" {
+					rec.State = "masked_unit_link"
+				}
+				records = append(records, rec)
+				refs = append(refs, path)
+				warnings = append(warnings, "systemd_unit_symlinks_not_resolved")
+				continue
+			}
+			if !info.Mode().IsRegular() {
+				warnings = append(warnings, path+"_non_regular_not_read")
 				continue
 			}
 			raw, ref, warn, err := readText(ctx, view, path)
@@ -188,11 +239,16 @@ func readUnits(ctx context.Context, view fileView) ([]unitRecord, []string, []st
 			records = append(records, parseUnit(view, path, raw))
 		}
 	}
+	if len(records) > 0 {
+		warnings = append(warnings, "systemd_runtime_state_not_collected", "systemd_dropins_not_resolved", "systemd_user_units_not_collected")
+	} else if anySource {
+		warnings = append(warnings, "systemd_unit_source_empty")
+	}
 	return records, compactRefs(refs...), compactRefs(warnings...), nil
 }
 
 func parseUnit(view fileView, path, raw string) unitRecord {
-	rec := unitRecord{Name: pathBase(path), Source: path, Kind: "service", State: "unit_file"}
+	rec := unitRecord{Name: pathBase(path), Source: path, Kind: "service", State: "unit_file", RuntimeState: "not_collected"}
 	if strings.HasSuffix(path, ".timer") {
 		rec.Kind = "timer"
 	}
@@ -318,21 +374,58 @@ func parseCron(source, raw, userHint string) []cronRecord {
 	out := make([]cronRecord, 0)
 	for _, line := range strings.Split(raw, "\n") {
 		line = strings.TrimSpace(line)
-		if line == "" || strings.HasPrefix(line, "#") || strings.Contains(line, "=") {
+		if line == "" || strings.HasPrefix(line, "#") || cronEnvironmentLine(line) {
 			continue
 		}
 		fields := strings.Fields(line)
-		if len(fields) < 6 {
+		start := 5
+		if len(fields) > 0 && strings.HasPrefix(fields[0], "@") {
+			if !validCronSpecial(fields[0]) {
+				continue
+			}
+			start = 1
+		}
+		minimum := start + 1
+		if userHint == "" {
+			minimum++
+		}
+		if len(fields) < minimum {
 			continue
 		}
-		rec := cronRecord{Schedule: strings.Join(fields[:5], " "), Source: source, User: userHint, Command: strings.Join(fields[5:], " ")}
-		if userHint == "" && len(fields) >= 7 {
-			rec.User = fields[5]
-			rec.Command = strings.Join(fields[6:], " ")
+		rec := cronRecord{Schedule: strings.Join(fields[:start], " "), Source: source, User: userHint, Command: strings.Join(fields[start:], " ")}
+		if userHint == "" {
+			rec.User = fields[start]
+			rec.Command = strings.Join(fields[start+1:], " ")
 		}
 		out = append(out, rec)
 	}
 	return out
+}
+
+func cronEnvironmentLine(line string) bool {
+	name, _, has := strings.Cut(line, "=")
+	if !has {
+		return false
+	}
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return false
+	}
+	for i, r := range name {
+		valid := r == '_' || r >= 'A' && r <= 'Z' || r >= 'a' && r <= 'z' || i > 0 && r >= '0' && r <= '9'
+		if !valid {
+			return false
+		}
+	}
+	return true
+}
+
+func validCronSpecial(value string) bool {
+	switch value {
+	case "@reboot", "@yearly", "@annually", "@monthly", "@weekly", "@daily", "@midnight", "@hourly":
+		return true
+	}
+	return false
 }
 
 func readOptionalMeta(ctx context.Context, view fileView, path string) (*fileMeta, string, string, error) {
@@ -343,11 +436,22 @@ func readOptionalMeta(ctx context.Context, view fileView, path string) (*fileMet
 	if raw == "" {
 		return nil, ref, warn, err
 	}
+	if warn != "" || err != nil {
+		// A truncated/read-failed prefix cannot be labelled as a whole-file hash.
+		return nil, ref, warn, err
+	}
 	sum := sha256.Sum256([]byte(raw))
 	return &fileMeta{Path: path, SHA256: hex.EncodeToString(sum[:]), Size: len(raw)}, ref, warn, nil
 }
 
 func readOptionalText(ctx context.Context, view fileView, path string) (string, string, string, error) {
+	info, statErr := view.Lstat(path)
+	if isContext(statErr) {
+		return "", "", "", statErr
+	}
+	if statErr == nil && !info.Mode().IsRegular() {
+		return "", "", path + "_non_regular_not_read", nil
+	}
 	raw, ref, warn, err := readText(ctx, view, path)
 	if isContext(err) {
 		return "", "", "", err

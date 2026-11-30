@@ -10,7 +10,7 @@ def main():
     dag = json.loads((ROOT / "docs/implementation/task-dag.json").read_text())
     nodes = {n["id"]: n for n in dag["nodes"]}
     assert len(nodes) == len(dag["nodes"]), "duplicate DAG ID"
-    assert len(nodes) == 48, "roadmap node count changed; review the contract"
+    assert len(nodes) == 49, "roadmap node count changed; review the contract"
     done, active = set(), set()
     def visit(key):
         assert key in nodes, f"missing dependency {key}"

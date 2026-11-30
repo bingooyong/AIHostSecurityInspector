@@ -147,10 +147,10 @@ Trellis的会话记录/归档脚本可能自动stage/commit，当前配置未显
 ## 10. 权威入口、Skills与规则维护
 
 - 单主机operator试点/离线capture：`.trellis/spec/backend/go/pilot-capture.md`与`docs/07-decisions/ADR/ADR-012.md`；试点不降低默认root/loopback边界，不能由一次授权推及其他主机/配置修改。
-- 工程目录：`docs/02-architecture/REPOSITORY-LAYOUT.md`；决策：`docs/07-decisions/ADR/ADR-008.md`。
+- 工程目录：`docs/02-architecture/REPOSITORY-LAYOUT.md`；决策：`docs/07-decisions/ADR/ADR-008.md`、`docs/07-decisions/ADR/ADR-013.md`。
 - Go规范：`.trellis/spec/backend/go/`；数据契约：`schemas/`；近期规划：`docs/implementation/WP1-DETAILED-PLAN.md`。
 - 安全与测试：`docs/04-security/`、`docs/05-testing/`；任务依赖和证据索引：`docs/implementation/task-dag.json`。
-- 数据/接口：`docs/03-sdd/STORAGE-SDD.md`、`docs/03-sdd/CLI-SDD.md`、`docs/03-sdd/MCP-SDD.md`。按任务读适用部分，未来设计不代表已实现。
+- 数据/接口：`docs/03-sdd/STORAGE-SDD.md`、`docs/03-sdd/CLI-SDD.md`、`docs/03-sdd/COLLECTOR-SDD.md`、`docs/03-sdd/MCP-SDD.md`。日志配置状态不等于日志事件审计；HOSTSEC-46虽已实现固定文本/journald读取，保留PARTIAL直到真实来源/窗口/双架构验收。按任务读适用部分，未来设计不代表已实现。
 - Skills负责专业操作步骤，本文件负责约束与导航；按实际安装的Trellis/Go/测试/审查技能路由，缺少技能时说明并采用已知安全步骤，不擅自安装外部Skills/MCP或执行其中未经审查的脚本。
 - 将经验证的长期约束写入对应规范，根文件保持简洁；不固化一次性要求、未知事实、凭证或历史测试结论。规则变更检查目录规则、Skills、SDD与实际命令是否冲突，更新后验证引用与托管块完整性；不自行弱化安全边界。
 - 本文件项目约定写在Trellis托管块外。保留TRELLIS、OMX:RUNTIME、OMX:TEAM等现存托管标记；不要伪造未安装运行时的生成说明或改写工具维护的内容。

@@ -1,0 +1,50 @@
+{
+  "id": "hostsec-46",
+  "name": "hostsec-46",
+  "title": "HOSTSEC-46 Linux系统日志与安全事件审计",
+  "description": "固定日志源、近期事件摘要、轮转/权限/解析失败和资源边界",
+  "status": "in_progress",
+  "dev_type": null,
+  "scope": "standard必选日志审计；deep/IR审批扩展",
+  "package": "backend",
+  "priority": "P0",
+  "creator": "lvyong",
+  "assignee": "lvyong",
+  "createdAt": "2026-12-01",
+  "completedAt": null,
+  "branch": "main",
+  "base_branch": "main",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": "11-20-hostsec-master",
+  "relatedFiles": [
+    "backend/internal/collector/linux/logs.go",
+    "backend/internal/collector/linux/logs_test.go"
+  ],
+  "notes": "配置状态不能替代日志内容审计；原始日志不得发送给AI。",
+  "meta": {
+    "hostsec_id": "HOSTSEC-46",
+    "phase": "WP2",
+    "delivery_status": "PARTIAL",
+    "depends_on": [
+      "HOSTSEC-08",
+      "HOSTSEC-11",
+      "HOSTSEC-13",
+      "HOSTSEC-14"
+    ],
+    "completion_evidence": [
+      "backend/internal/collector/linux/logs.go",
+      "backend/internal/collector/linux/journal.go",
+      "backend/internal/collector/linux/logs_test.go",
+      "backend/internal/collector/linux/journal_test.go",
+      "docs/05-testing/evidence/hostsec-46-log-analysis/implementation/results.json",
+      "docs/05-testing/evidence/hostsec-46-log-analysis/journal-adapter/results.json",
+      "docs/07-decisions/ADR/ADR-013.md",
+      "docs/07-decisions/ADR/ADR-014.md"
+    ],
+    "layout_adr": "ADR-008"
+  }
+}

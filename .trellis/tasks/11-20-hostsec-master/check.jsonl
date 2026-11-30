@@ -16,3 +16,6 @@
 {"file": "docs/implementation/AUTHORIZED-MEMORY-PILOT-PLAN.md", "reason": "Latest explicit root readonly singlehost pilot: pinned in-memory Collector and offline evidence report, defaultguards preserved"}
 {"file": "docs/07-decisions/ADR/ADR-012.md", "reason": "Explicitownerpilot scope; closed memory transport and strict offline capture contracts"}
 {"file": ".trellis/spec/backend/go/pilot-capture.md", "reason": "Explicitownerpilot scope; closed memory transport and strict offline capture contracts"}
+{"file": ".trellis/spec/backend/go/log-analysis.md", "reason": "2026-12-01 user requested comprehensive planning repair and actual same-host read-only acceptance"}
+{"file": "docs/07-decisions/ADR/ADR-013.md", "reason": "2026-12-01 user requested comprehensive planning repair and actual same-host read-only acceptance"}
+{"file": ".trellis/tasks/11-20-hostsec-46/prd.md", "reason": "2026-12-01 user requested comprehensive planning repair and actual same-host read-only acceptance"}

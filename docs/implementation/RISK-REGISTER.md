@@ -25,5 +25,6 @@
 | R21 | GitHub15项前端dev依赖告警，含Vitest critical与Vite high；Go扫描不覆盖npm | 已只读核对锁文件/开放告警；升级与npm门禁为PLANNED独立切片，不因dev标记忽略风险 | OPEN；34/42；FRONTEND-SUPPLY-CHAIN-PLAN及dependency-alerts-2026-11-30证据 |
 | R22 | 真实Collector内部源路径提示被strictSSH当作非法证据ID拒绝，手写fake未覆盖真实链路 | 生产wire清空refs并显式原始源字节未保存；真实7fixture→strictconsumer→证据/manifest回归，真实单机试点已返回 | MITIGATED（当前wire）；03/14/16；ADR011 |
 | R23 | 真实Linux架构来源缺失、exe单文件截断、systemd来源与容器命名空间限制导致partial；不能把所有exe_missing当恶意 | 保留partial/UNKNOWN；后续固定平台API与namespace-safe读取/完整hash和资源预算验证，先不虚增覆盖 | OPEN；08/09/12/36/43；本机私有试点报告 |
+| R24 | 日志配置状态被误当日志内容审计；standard若没有登录/提权/服务/审计事件分析会漏掉基础入侵线索 | HOSTSEC-46实现有界多源日志读取、事件白名单、时间窗、解析/缺失/清理线索状态；standard未完成前MVP保持BLOCKED | OPEN；46/36/43 |
 
 2026-11-30续做关闭的窄缺陷：Collector完整CLI链接/原始强制命令面→独立窄入口与三目标依赖门禁；MCP无界行/尾随JSON→有界分片及严格EOF；详见ADR-009及CONTINUATION-2026-11-30-REVIEW。关闭这些缺陷不改变R02/R06与MVP总验收状态。

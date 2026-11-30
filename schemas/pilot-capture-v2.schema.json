@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HostSec standard operator memory pilot capture v2",
+  "description": "Untrusted local structured capture. Shape and expected labels do not prove remote source authenticity or authorize execution. Runtime additionally requires unique module IDs, ordered UTC times within ten minutes, canonical base64 and decoded output at most 2 MiB per module.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "host_id",
+    "scan_id",
+    "attempt_id",
+    "profile",
+    "started_at",
+    "completed_at",
+    "collector_sha256",
+    "transport",
+    "modules"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "hostsec-pilot-capture-v2"
+    },
+    "host_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$",
+      "description": "Stable non-IP host ID; runtime rejects literal IPs."
+    },
+    "scan_id": {
+      "$ref": "#/$defs/entity_id"
+    },
+    "attempt_id": {
+      "$ref": "#/$defs/entity_id"
+    },
+    "profile": {
+      "const": "standard"
+    },
+    "started_at": {
+      "$ref": "#/$defs/utc_time"
+    },
+    "completed_at": {
+      "$ref": "#/$defs/utc_time"
+    },
+    "collector_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "transport": {
+      "const": "ssh-memory-pilot"
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "module_id",
+          "exit_code",
+          "stdout_base64",
+          "truncated",
+          "transport_error_code",
+          "collector_pid"
+        ],
+        "properties": {
+          "module_id": {
+            "enum": [
+              "host_identity",
+              "process_inventory",
+              "network_inventory",
+              "account_inventory",
+              "service_inventory",
+              "persistence_inventory",
+              "security_config",
+              "package_inventory",
+              "targeted_file_scan",
+              "log_analysis"
+            ]
+          },
+          "exit_code": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -255,
+            "maximum": 255
+          },
+          "stdout_base64": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "maxLength": 2796204
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "transport_error_code": {
+            "enum": [
+              "",
+              "TIMEOUT",
+              "OUTPUT_LIMIT",
+              "SSH_FAILED"
+            ]
+          },
+          "collector_pid": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "entity_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "utc_time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "(Z|[+-]00:00)$"
+    }
+  }
+}

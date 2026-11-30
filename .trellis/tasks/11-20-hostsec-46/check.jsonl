@@ -1,0 +1,8 @@
+{"file": "docs/01-product/PRD.md", "reason": "Requirements and standard log audit scope"}
+{"file": "docs/03-sdd/COLLECTOR-SDD.md", "reason": "Collector interfaces and failure semantics"}
+{"file": "docs/03-sdd/EVIDENCE-SDD.md", "reason": "Raw versus normalized evidence"}
+{"file": "docs/04-security/SECURITY-BOUNDARIES.md", "reason": "Read-only and authorization"}
+{"file": ".trellis/spec/backend/go/log-analysis.md", "reason": "Fixed event, source and budget contracts"}
+{"file": "docs/07-decisions/ADR/ADR-013.md", "reason": "Standard log audit planning decision"}
+{"file": "docs/02-architecture/REPOSITORY-LAYOUT.md", "reason": "Monorepo and narrow Collector dependencies"}
+{"file": ".trellis/tasks/11-20-hostsec-46/design.md", "reason": "Current implementation and explicit unsupported coverage"}

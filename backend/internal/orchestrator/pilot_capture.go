@@ -47,6 +47,7 @@ type PilotCaptureSummary struct {
 	Profile            string         `json:"profile"`
 	JobStatus          string         `json:"job_status"`
 	ReportPath         string         `json:"report_path"`
+	ObservationsPath   string         `json:"observations_path"`
 	IntegrityOK        bool           `json:"integrity_ok"`
 	TotalModules       int            `json:"total_modules"`
 	CapturedModules    int            `json:"captured_modules"`
@@ -112,9 +113,13 @@ func ReportPilotCapture(ctx context.Context, req PilotCaptureRequest) (PilotCapt
 		return PilotCaptureSummary{}, err
 	}
 	defer func() { _ = store.Close() }()
-	profile, err := policy.Get(domain.ProfileQuick)
+	profile, err := policy.Get(capture.Profile)
 	if err != nil {
 		return PilotCaptureSummary{}, err
+	}
+	capturePolicyVersion := policy.PolicyVersion
+	if capture.SchemaVersion == "hostsec-pilot-capture-v1" {
+		capturePolicyVersion = "1.0"
 	}
 	out := Result{
 		ScanID: capture.ScanID, HostID: capture.HostID, Profile: capture.Profile, AIStatus: domain.AIDisabled,
@@ -146,7 +151,7 @@ func ReportPilotCapture(ctx context.Context, req PilotCaptureRequest) (PilotCapt
 		var result collector.Result
 		var raw []byte
 		if present {
-			request := collector.Request{ScanID: capture.ScanID, AttemptID: capture.AttemptID, HostID: capture.HostID, ModuleID: name, Profile: capture.Profile, PolicyVersion: policy.PolicyVersion,
+			request := collector.Request{ScanID: capture.ScanID, AttemptID: capture.AttemptID, HostID: capture.HostID, ModuleID: name, Profile: capture.Profile, PolicyVersion: capturePolicyVersion,
 				Limits: collector.Limits{Timeout: 30 * time.Second, MaxRecords: 4096, MaxBytes: 1 << 20}}
 			result, raw = collectOverSSHResult(ctx, ssh.DialConfig{}, req.Now, request, func(context.Context, ssh.DialConfig) (ssh.CommandResult, error) {
 				return ssh.CommandResult{Stdout: module.stdout, ExitCode: module.ExitCode, OutputTruncated: module.Truncated}, pilotTransportError(module)
@@ -160,7 +165,7 @@ func ReportPilotCapture(ctx context.Context, req PilotCaptureRequest) (PilotCapt
 			return PilotCaptureSummary{}, err
 		}
 	}
-	if _, err := store.BuildManifest(ctx, capture.ScanID, policy.PolicyVersion); err != nil {
+	if _, err := store.BuildManifest(ctx, capture.ScanID, capturePolicyVersion); err != nil {
 		return PilotCaptureSummary{}, err
 	}
 	out.Integrity, err = store.Verify(ctx, capture.ScanID)
@@ -185,8 +190,10 @@ func ReportPilotCapture(ctx context.Context, req PilotCaptureRequest) (PilotCapt
 	out.RuleResults = rejectPassOnFailedCollection(out.RuleResults, out.Modules)
 	out.JobStatus = jobStatusFor(out.Modules)
 	input := reportInput(out, bundle)
+	input.PolicyVersion = capturePolicyVersion
 	input.StartedAt, input.CompletedAt = capture.StartedAt, capture.CompletedAt
 	doc := report.BuildFromInput(input)
+	doc.Limitations = append(doc.Limitations, "deterministic observations and event coverage: observations.json / observations.md; partial facts are not Rule Findings")
 	if err := ctx.Err(); err != nil {
 		return PilotCaptureSummary{}, err
 	}
@@ -194,8 +201,29 @@ func ReportPilotCapture(ctx context.Context, req PilotCaptureRequest) (PilotCapt
 	if err != nil {
 		return PilotCaptureSummary{}, err
 	}
+	observations, err := report.BuildObservations(doc)
+	if err != nil {
+		return PilotCaptureSummary{}, err
+	}
+	// This importer never runs scanners or acquires a vendor feed. State that
+	// explicitly, independently of an empty set of rule findings.
+	for _, tool := range []string{"osquery", "lynis", "openscap", "clamav", "yara"} {
+		observations.ToolCoverage[tool] = "NOT_RUN"
+	}
+	observations.VulnerabilityStatus = domain.OutcomeUnknown
+	observationJSON, err := json.MarshalIndent(observations, "", "  ")
+	if err != nil {
+		return PilotCaptureSummary{}, err
+	}
+	observationPath := filepath.Join(req.OutDir, "observations.json")
+	if err := writeNewPilotSidecar(observationPath, append(observationJSON, '\n')); err != nil {
+		return PilotCaptureSummary{}, err
+	}
+	if err := writeNewPilotSidecar(filepath.Join(req.OutDir, "observations.md"), []byte(report.ObservationsMarkdown(observations))); err != nil {
+		return PilotCaptureSummary{}, err
+	}
 	summary := PilotCaptureSummary{ScanID: capture.ScanID, HostID: capture.HostID, Profile: capture.Profile, JobStatus: doc.Status, ReportPath: out.ReportPath, IntegrityOK: out.Integrity.OK,
-		TotalModules: len(profile.Modules), CapturedModules: len(capture.Modules), AIStatus: domain.AIDisabled,
+		TotalModules: len(profile.Modules), CapturedModules: len(capture.Modules), AIStatus: domain.AIDisabled, ObservationsPath: observationPath,
 		ModuleCounts: map[string]int{}, RuleCounts: map[string]int{}, RiskCounts: map[string]int{}}
 	for _, module := range out.Modules {
 		summary.ModuleCounts[module.Status]++
@@ -207,6 +235,18 @@ func ReportPilotCapture(ctx context.Context, req PilotCaptureRequest) (PilotCapt
 		summary.RiskCounts[finding.Severity]++
 	}
 	return summary, nil
+}
+
+func writeNewPilotSidecar(path string, data []byte) error {
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return err
+	}
+	if _, err := f.Write(data); err != nil {
+		_ = f.Close()
+		return err
+	}
+	return f.Close()
 }
 
 func pilotTransportError(module pilotModule) error {
@@ -260,19 +300,16 @@ func readPilotCapture(ctx context.Context, req PilotCaptureRequest) (pilotCaptur
 	}
 	start, startErr := domain.ParseUTC(capture.StartedAt)
 	end, endErr := domain.ParseUTC(capture.CompletedAt)
-	if startErr != nil || endErr != nil || end.Before(start) || end.Sub(start) > 10*time.Minute || capture.SchemaVersion != "hostsec-pilot-capture-v1" || capture.Transport != "ssh-memory-pilot" || capture.Profile != domain.ProfileQuick || !domain.ValidEntityID(capture.AttemptID) || capture.HostID != req.ExpectedHostID || capture.ScanID != req.ExpectedScanID || capture.CollectorSHA256 != req.ExpectedCollectorSHA256 || capture.Modules == nil || len(capture.Modules) > 7 {
+	validProfileVersion := capture.SchemaVersion == "hostsec-pilot-capture-v1" && capture.Profile == domain.ProfileQuick || capture.SchemaVersion == "hostsec-pilot-capture-v2" && capture.Profile == domain.ProfileStandard
+	if startErr != nil || endErr != nil || end.Before(start) || end.Sub(start) > 10*time.Minute || !validProfileVersion || capture.Transport != "ssh-memory-pilot" || !domain.ValidEntityID(capture.AttemptID) || capture.HostID != req.ExpectedHostID || capture.ScanID != req.ExpectedScanID || capture.CollectorSHA256 != req.ExpectedCollectorSHA256 || capture.Modules == nil || len(capture.Modules) > len(pilotExecutableModules(capture.Profile)) {
 		return capture, ErrPilotCapture
 	}
 	var rawModules []json.RawMessage
 	if json.Unmarshal(fields["modules"], &rawModules) != nil {
 		return capture, ErrPilotCapture
 	}
-	profile, err := policy.Get(domain.ProfileQuick)
-	if err != nil {
-		return capture, err
-	}
 	allowed, seen := map[string]bool{}, map[string]bool{}
-	for _, name := range profile.Modules {
+	for _, name := range pilotExecutableModules(capture.Profile) {
 		allowed[name] = true
 	}
 	for i := range capture.Modules {
@@ -291,6 +328,16 @@ func readPilotCapture(ctx context.Context, req PilotCaptureRequest) (pilotCaptur
 		module.stdout = decoded
 	}
 	return capture, nil
+}
+
+// Virtual policy assessments are not executable Collector operations. They stay
+// explicitly unavailable in the report until their own trusted inputs exist.
+func pilotExecutableModules(profile string) []string {
+	modules := []string{"host_identity", "process_inventory", "network_inventory", "account_inventory", "service_inventory", "persistence_inventory", "security_config"}
+	if profile == domain.ProfileStandard {
+		modules = append(modules, "package_inventory", "targeted_file_scan", "log_analysis")
+	}
+	return modules
 }
 
 func pilotFields(data []byte, required []string, nullable string) (map[string]json.RawMessage, bool) {

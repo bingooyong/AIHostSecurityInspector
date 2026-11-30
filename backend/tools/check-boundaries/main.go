@@ -37,7 +37,7 @@ func main() {
 					fmt.Fprintf(os.Stderr, "%s: forbidden offline-slice import %s\n", path, name)
 					failed = true
 				}
-				if strings.Contains(filepath.ToSlash(path), "internal/collector/") && collectorForbidden(name) {
+				if strings.Contains(filepath.ToSlash(path), "internal/collector/") && collectorForbidden(path, name) {
 					fmt.Fprintf(os.Stderr, "%s: collector must not import %s\n", path, name)
 					failed = true
 				}
@@ -69,14 +69,17 @@ func allowlistedImport(path, name string) bool {
 	if name == "os/exec" && strings.HasPrefix(slash, "internal/tools/") {
 		return true
 	}
+	if name == "os/exec" && slash == "internal/collector/linux/journal.go" {
+		return true
+	}
 	if name == "net/http" && strings.HasPrefix(slash, "internal/analyzer/provider/") {
 		return true
 	}
 	return false
 }
 
-func collectorForbidden(name string) bool {
-	if name == "database/sql" || name == "os/exec" {
+func collectorForbidden(path, name string) bool {
+	if name == "database/sql" || name == "os/exec" && filepath.ToSlash(path) != "internal/collector/linux/journal.go" {
 		return true
 	}
 	markers := []string{

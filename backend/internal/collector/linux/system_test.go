@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -47,6 +48,9 @@ func TestHostIdentityFromFixture(t *testing.T) {
 	if rec["os"] != "debian" || rec["os_version"] != "12" || rec["kernel"] != "6.1.0-0-amd64" || rec["architecture"] != "x86_64" {
 		t.Fatalf("identity fields %+v", rec)
 	}
+	if rec["architecture_source"] != "fixture_proc_arch" {
+		t.Fatalf("fixture architecture provenance=%v", rec["architecture_source"])
+	}
 	if rec["boot_time"] != "2023-11-14T22:13:20Z" || rec["cpu_count"].(float64) != 2 || rec["memory_kb"].(float64) != 2048000 {
 		t.Fatalf("resource/boot fields %+v", rec)
 	}
@@ -56,6 +60,22 @@ func TestHostIdentityFromFixture(t *testing.T) {
 	fp, _ := rec["identity_fingerprint"].(string)
 	if !domain.ValidSHA256(fp) {
 		t.Fatal("fingerprint is not sha256")
+	}
+}
+
+func TestArchitectureNormalizationAndPlatformSource(t *testing.T) {
+	for raw, want := range map[string]string{"amd64": "x86_64", "x86_64": "x86_64", "aarch64": "arm64", "arm64": "arm64", "unsupported": "unsupported"} {
+		if got := normalizeArchitecture(raw); got != want {
+			t.Fatalf("normalizeArchitecture(%q)=%q want=%q", raw, got, want)
+		}
+	}
+	arch, err := liveArchitecture()
+	if runtime.GOOS == "linux" {
+		if err != nil || strings.TrimSpace(arch) == "" {
+			t.Fatalf("Linux uname returned empty architecture err=%v", err)
+		}
+	} else if err == nil || arch != "" {
+		t.Fatal("non Linux build claimed Linux architecture")
 	}
 }
 

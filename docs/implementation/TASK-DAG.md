@@ -19,6 +19,7 @@
 | HOSTSEC-11 | WP2 | Linux账号权限采集 | HOSTSEC-08 |
 | HOSTSEC-12 | WP2 | 服务与持久化采集 | HOSTSEC-08 |
 | HOSTSEC-13 | WP2 | 安全配置采集 | HOSTSEC-08 |
+| HOSTSEC-46 | WP2 | Linux系统日志与安全事件审计 | HOSTSEC-08, HOSTSEC-11, HOSTSEC-13, HOSTSEC-14 |
 | HOSTSEC-14 | WP2 | SSH固定Collector Transport | HOSTSEC-08, HOSTSEC-32A |
 | HOSTSEC-15 | WP3 | 本地SQLite和证据落盘 | HOSTSEC-04 |
 | HOSTSEC-16 | WP3 | SHA256 Manifest完整性 | HOSTSEC-15 |
@@ -41,14 +42,14 @@
 | HOSTSEC-33 | WP7 | Go Web API | HOSTSEC-30, HOSTSEC-31, HOSTSEC-32, HOSTSEC-45 |
 | HOSTSEC-34 | WP7 | React TS管理端 | HOSTSEC-33 |
 | HOSTSEC-35 | WP7 | 风险整改与趋势 | HOSTSEC-34, HOSTSEC-44 |
-| HOSTSEC-36 | WP3 | 调度状态机与端到端扫描 | HOSTSEC-07, HOSTSEC-08, HOSTSEC-09, HOSTSEC-10, HOSTSEC-11, HOSTSEC-12, HOSTSEC-13, HOSTSEC-14, HOSTSEC-16, HOSTSEC-17, HOSTSEC-32A, HOSTSEC-37, HOSTSEC-38 |
+| HOSTSEC-36 | WP3 | 调度状态机与端到端扫描 | HOSTSEC-07, HOSTSEC-08, HOSTSEC-09, HOSTSEC-10, HOSTSEC-11, HOSTSEC-12, HOSTSEC-13, HOSTSEC-14, HOSTSEC-16, HOSTSEC-17, HOSTSEC-32A, HOSTSEC-37, HOSTSEC-38, HOSTSEC-46 |
 | HOSTSEC-37 | WP2 | 受限文件元数据采集 | HOSTSEC-08 |
 | HOSTSEC-38 | WP2 | 软件包清单 | HOSTSEC-08 |
 | HOSTSEC-39 | WP3 | 离线漏洞情报关联 | HOSTSEC-38, HOSTSEC-17 |
 | HOSTSEC-40 | WP4 | 统一只读工具执行器 | HOSTSEC-04 |
 | HOSTSEC-41 | WP6 | 离线结果包与来源验证 | HOSTSEC-16, HOSTSEC-19 |
 | HOSTSEC-42 | WP1 | CI与供应链门禁 | HOSTSEC-03A |
-| HOSTSEC-43 | WP5 | 首期MVP总体验收 | HOSTSEC-29, HOSTSEC-19, HOSTSEC-36, HOSTSEC-28, HOSTSEC-42, HOSTSEC-39 |
+| HOSTSEC-43 | WP5 | 首期MVP总体验收 | HOSTSEC-29, HOSTSEC-19, HOSTSEC-36, HOSTSEC-28, HOSTSEC-42, HOSTSEC-39, HOSTSEC-46 |
 | HOSTSEC-44 | WP3 | 可信基线与扫描差异 | HOSTSEC-16, HOSTSEC-06 |
 | HOSTSEC-45 | WP6 | 身份与区域RBAC | HOSTSEC-32 |
 
@@ -56,7 +57,7 @@
 
 1. WP0：00→01→02，设计/安全审查后03A离线首切片。
 2. WP1：03/04、05→06；32A本地审批前置于07；42首切片CI，完整任务只在相应能力验证后关闭。
-3. WP2 + WP3：08后采集09～13/37/38可按文件并行；15→16与采集并行，44→18→17；14 SSH在32A后验证；36汇合成扫描链路→19报告。不得等到WP6才给deep加审批。
+3. WP2 + WP3：08后采集09～13/37/38可按文件并行；46必须在13的配置采集完成后实现，并以14的固定传输和11的登录来源为输入；15→16与采集并行，44→18→17；36汇合成扫描链路→19报告。standard 未完成日志审计不得称为MVP完整，不能把日志能力推迟到deep。
 4. WP4：40统一执行器后osquery/Lynis优先，其余按OS/许可/副作用/资源gate接入。工具不是原生链路的强制依赖；缺工具必须覆盖不足。
 5. WP5：25→26→27→28→29；43待MVP1-6完整端到端与AC运行证据后验收。39漏洞的可信情报能力独立，不用AI临时造库。
 6. WP6：32平台审批/45RBAC→30MCP；41离线来源验证；31区域Runner；不得暴露任意exec。
@@ -70,4 +71,4 @@ HOSTSEC-32A 独立节点：依赖04/06，07/14/36必须等待其审批验收。�
 
 ## 当前工程目录与近期细化
 
-Go交付路径统一backend/（ADR-008），前端为frontend/，产品Agent接入材料为integrations/。实际Trellis包为backend（go）与frontend（本地控制台 PARTIAL）。WP1的7个活动节点已有字段/状态/测试/回滚级详细计划，62项内部执行检查项见[WP1详细计划](WP1-DETAILED-PLAN.md)；这些检查项没有增加48个子任务记录。归档任务和bootstrap原始日志保留其历史时点，DAG的交付路径索引指向当前工程位置。
+Go交付路径统一backend/（ADR-008），前端为frontend/，产品Agent接入材料为integrations/。实际Trellis包为backend（go）与frontend（本地控制台 PARTIAL）。WP1的7个活动节点已有字段/状态/测试/回滚级详细计划，62项内部执行检查项见[WP1详细计划](WP1-DETAILED-PLAN.md)；日志审计新增为HOSTSEC-46独立子任务，当前DAG共49个节点。归档任务和bootstrap原始日志保留其历史时点，DAG的交付路径索引指向当前工程位置。

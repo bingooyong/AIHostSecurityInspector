@@ -28,6 +28,9 @@ func TestProfilesAreCumulativeAndDetached(t *testing.T) {
 			t.Fatal("deep dropped standard module", module)
 		}
 	}
+	if slices.Contains(quick.Modules, "log_analysis") || !slices.Contains(standard.Modules, "log_analysis") || !slices.Contains(deep.Modules, "log_analysis") {
+		t.Fatal("log event audit must be standard and inherited by deep, not silently added to quick")
+	}
 	if !deep.ApprovalRequired || !deep.Limits.MaintenanceWindowRequired || deep.Limits.Enforced {
 		t.Fatal("deep safety description wrong")
 	}

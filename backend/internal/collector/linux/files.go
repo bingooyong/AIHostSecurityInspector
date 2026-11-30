@@ -4,7 +4,10 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
+	"io"
 	"io/fs"
+	"os"
 	"path"
 	"strconv"
 	"strings"
@@ -170,20 +173,74 @@ func inspectFile(view fileView, rel, name string) (fileRecord, string, string) {
 		rec.Rejected = "symlink_not_followed"
 		return rec, rel, ""
 	}
+	if !mode.IsRegular() {
+		rec.Rejected = "non_regular_not_read"
+		return rec, rel, rel + "_non_regular_not_read"
+	}
 	if st, ok := info.Sys().(*syscall.Stat_t); ok {
 		rec.Owner = strconv.FormatUint(uint64(st.Uid), 10)
 	}
-	data, readErr := view.ReadFile(rel)
+	data, readErr := readInspectedFile(view, rel, info)
 	if isPermission(readErr) {
 		rec.Rejected = "permission_denied"
 		return rec, rel, rel + "_permission_denied"
 	}
-	if readErr != nil && !isNotExist(readErr) {
-		return rec, rel, ""
+	if errors.Is(readErr, errTruncated) {
+		rec.Rejected = "truncated"
+		return rec, rel, rel + "_truncated"
+	}
+	if isNotExist(readErr) {
+		rec.Rejected = "disappeared"
+		return rec, rel, rel + "_disappeared"
+	}
+	if readErr != nil {
+		rec.Rejected = "read_failed"
+		return rec, rel, rel + "_read_failed"
 	}
 	if readErr == nil {
 		sum := sha256.Sum256(data)
 		rec.SHA256 = hex.EncodeToString(sum[:])
 	}
 	return rec, rel, ""
+}
+
+// The actual rooted filesystem path must remain the inspected regular file.
+// O_NOFOLLOW/O_NONBLOCK prevent a final-component symlink/FIFO replacement from
+// turning a bounded read into another source or an unbounded blocking open.
+func readInspectedFile(view fileView, rel string, inspected fs.FileInfo) ([]byte, error) {
+	v, ok := view.(*osView)
+	if !ok {
+		return view.ReadFile(rel)
+	}
+	f, err := v.root.OpenFile(rel, os.O_RDONLY|syscall.O_NONBLOCK|syscall.O_NOFOLLOW, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = f.Close() }()
+	before, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !before.Mode().IsRegular() || !os.SameFile(inspected, before) {
+		return nil, fs.ErrInvalid
+	}
+	data, err := io.ReadAll(io.LimitReader(f, v.max+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(data)) > v.max {
+		return nil, errTruncated
+	}
+	after, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	current, err := v.root.Lstat(rel)
+	if err != nil {
+		return nil, err
+	}
+	if !os.SameFile(before, current) || before.Size() != after.Size() || !before.ModTime().Equal(after.ModTime()) || int64(len(data)) != after.Size() {
+		return nil, fs.ErrInvalid
+	}
+	return data, nil
 }

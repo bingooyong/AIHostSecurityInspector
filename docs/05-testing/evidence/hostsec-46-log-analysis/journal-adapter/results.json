@@ -1,0 +1,104 @@
+{
+  "status": "PASS",
+  "scope": "Fixed journalctl adapter and bounded text-log integration; fixture/fake only, no real host access or raw journal preservation",
+  "results": [
+    {
+      "name": "journal-race",
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/collector/linux",
+        "-run",
+        "TestJournal|TestLiveLogJournal|TestLog"
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "elapsed_seconds": 2.842,
+      "log": "docs/05-testing/evidence/hostsec-46-log-analysis/journal-adapter/journal-race.log"
+    },
+    {
+      "name": "full-registration-race",
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/policy",
+        "./internal/collectorcommand",
+        "./internal/orchestrator"
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "elapsed_seconds": 11.901,
+      "log": "docs/05-testing/evidence/hostsec-46-log-analysis/journal-adapter/full-registration-race.log"
+    },
+    {
+      "name": "vet",
+      "command": [
+        "go",
+        "vet",
+        "./internal/collector/linux",
+        "./internal/policy",
+        "./internal/collectorcommand",
+        "./internal/orchestrator"
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "elapsed_seconds": 0.354,
+      "log": "docs/05-testing/evidence/hostsec-46-log-analysis/journal-adapter/vet.log"
+    },
+    {
+      "name": "lint",
+      "command": [
+        "/Users/bingooyong/Code/01Code/github.com/bingooyong/AIHostSecurityInspector/build/tools/golangci-lint",
+        "run",
+        "./internal/collector/linux/...",
+        "./internal/policy/...",
+        "./internal/collectorcommand/...",
+        "./internal/orchestrator/..."
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "elapsed_seconds": 1.947,
+      "log": "docs/05-testing/evidence/hostsec-46-log-analysis/journal-adapter/lint.log"
+    },
+    {
+      "name": "boundaries",
+      "command": [
+        "go",
+        "run",
+        "./tools/check-boundaries"
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "elapsed_seconds": 0.213,
+      "log": "docs/05-testing/evidence/hostsec-46-log-analysis/journal-adapter/boundaries.log"
+    },
+    {
+      "name": "collector-dependencies",
+      "command": [
+        "python3",
+        "scripts/check_collector.py",
+        "--deps-only"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_seconds": 1.353,
+      "log": "docs/05-testing/evidence/hostsec-46-log-analysis/journal-adapter/collector-dependencies.log"
+    }
+  ],
+  "cross_compile_only": [
+    {
+      "target": "linux/amd64",
+      "exit_code": 0,
+      "artifact": "build/hostsec-private/hostsec46-cross/linux-amd64.test"
+    },
+    {
+      "target": "linux/arm64",
+      "exit_code": 0,
+      "artifact": "build/hostsec-private/hostsec46-cross/linux-arm64.test"
+    }
+  ]
+}

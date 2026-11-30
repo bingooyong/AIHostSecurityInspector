@@ -4,7 +4,7 @@
 模块隔离超时/取消/压力停止/限额，计划授权复核，失败不变PASS
 
 ## 前置任务
-HOSTSEC-07, HOSTSEC-08, HOSTSEC-09, HOSTSEC-10, HOSTSEC-11, HOSTSEC-12, HOSTSEC-13, HOSTSEC-14, HOSTSEC-16, HOSTSEC-17, HOSTSEC-32A, HOSTSEC-37, HOSTSEC-38。父子结构不代表依赖；以 task-dag.json 为准。
+HOSTSEC-07, HOSTSEC-08, HOSTSEC-09, HOSTSEC-10, HOSTSEC-11, HOSTSEC-12, HOSTSEC-13, HOSTSEC-14, HOSTSEC-16, HOSTSEC-17, HOSTSEC-32A, HOSTSEC-37, HOSTSEC-38, HOSTSEC-46。父子结构不代表依赖；以 task-dag.json 为准。
 
 ## 输入
 - docs/01-product/PRD.md
@@ -12,7 +12,7 @@ HOSTSEC-07, HOSTSEC-08, HOSTSEC-09, HOSTSEC-10, HOSTSEC-11, HOSTSEC-12, HOSTSEC-
 - docs/05-testing/ACCEPTANCE-CRITERIA.md
 
 ## 验收
-模块隔离超时/取消/压力停止/限额，计划授权复核，失败不变PASS。所有交付有真实完成证据，PLANNED 不等于 IMPLEMENTED。
+模块隔离超时/取消/压力停止/限额，计划授权复核，失败不变PASS；standard系统日志审计必须纳入端到端链路。所有交付有真实完成证据，PLANNED 不等于 IMPLEMENTED。
 
 ## 风险
 资源耗尽与丢证据

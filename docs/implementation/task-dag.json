@@ -688,6 +688,56 @@
       ]
     },
     {
+      "id": "HOSTSEC-46",
+      "phase": "WP2",
+      "title": "Linux系统日志与安全事件审计",
+      "depends_on": [
+        "HOSTSEC-08",
+        "HOSTSEC-11",
+        "HOSTSEC-13",
+        "HOSTSEC-14"
+      ],
+      "task_path": ".trellis/tasks/11-20-hostsec-46",
+      "input_documents": [
+        "docs/01-product/PRD.md",
+        "docs/03-sdd/COLLECTOR-SDD.md",
+        "docs/03-sdd/EVIDENCE-SDD.md",
+        "docs/04-security/SECURITY-BOUNDARIES.md",
+        ".trellis/spec/backend/go/log-analysis.md",
+        "docs/07-decisions/ADR/ADR-013.md"
+      ],
+      "deliverables": [
+        "backend/internal/collector/linux/logs.go",
+        "backend/internal/collector/linux/logs_test.go"
+      ],
+      "scope": "固定日志源和安全事件白名单；standard有界近期审计；deep/IR审批扩展；缺失/权限/轮转/解析失败显式覆盖不足",
+      "acceptance_criteria": [
+        "SSH认证、sudo/su、账号/密钥/组、服务、auditd/防火墙/内核和日志轮转线索可结构化输出",
+        "禁止任意路径、Shell、SQL和外部网络；原始日志不外发；失败不得PASS",
+        "需求→设计→实现→自测→独立审计→真实证据验收；禁止缺证据完成"
+      ],
+      "automated_tests": [
+        "journald/auth/auditd/syslog fixture、权限/缺失/恶意长行/轮转/时间窗/取消/资源预算/路径注入",
+        "Linux x86_64与ARM64 VM运行和证据引用核对"
+      ],
+      "risks": [
+        "日志格式/发行版差异、容器与宿主视图混淆、敏感日志泄露、轮转导致历史不完整"
+      ],
+      "parallel_allowed": false,
+      "parallel_condition": "依赖08/11/13/14完成；实现、集成、状态更新和真实Linux验收串行",
+      "status": "PARTIAL",
+      "completion_evidence": [
+        "backend/internal/collector/linux/logs.go",
+        "backend/internal/collector/linux/logs_test.go",
+        "backend/internal/collector/linux/journal.go",
+        "backend/internal/collector/linux/journal_test.go",
+        "docs/05-testing/evidence/hostsec-46-log-analysis/implementation/results.json",
+        "docs/05-testing/evidence/hostsec-46-log-analysis/journal-adapter/results.json",
+        "docs/07-decisions/ADR/ADR-013.md",
+        "docs/07-decisions/ADR/ADR-014.md"
+      ]
+    },
+    {
       "id": "HOSTSEC-14",
       "phase": "WP2",
       "title": "SSH固定Collector Transport",
@@ -1712,7 +1762,8 @@
         "HOSTSEC-17",
         "HOSTSEC-32A",
         "HOSTSEC-37",
-        "HOSTSEC-38"
+        "HOSTSEC-38",
+        "HOSTSEC-46"
       ],
       "task_path": ".trellis/tasks/11-20-hostsec-36",
       "input_documents": [
@@ -1740,7 +1791,7 @@
       ],
       "parallel_allowed": true,
       "parallel_condition": "仅在前置任务验收且文件所有权互斥后并行；集成与状态变更串行",
-      "status": "IMPLEMENTED",
+      "status": "PARTIAL",
       "completion_evidence": [
         "docs/05-testing/evidence/hostsec-wp3-2026-11-21-planned32/TASK-MATRIX.md",
         "docs/05-testing/evidence/hostsec-wp3-2026-11-21-planned32/BLOCKED.md",
@@ -2046,7 +2097,8 @@
         "HOSTSEC-36",
         "HOSTSEC-28",
         "HOSTSEC-42",
-        "HOSTSEC-39"
+        "HOSTSEC-39",
+        "HOSTSEC-46"
       ],
       "task_path": ".trellis/tasks/11-20-hostsec-43",
       "input_documents": [

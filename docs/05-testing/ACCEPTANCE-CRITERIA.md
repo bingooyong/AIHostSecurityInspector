@@ -7,7 +7,7 @@ AC01–15保留用户原意。尚未执行的项目PLANNED；局部证明PARTIAL
 | AC-01 | CLI可运行 | 03A/05 | 本地二进制version/assets/plan进程测试 | PLANNED |
 | AC-02 | 未授权主机无法扫描 | 06/07/45 | 首切片仅证明规划拒绝，扫描授权待执行器验证 | PLANNED |
 | AC-03 | dry-run完整计划 | 07 | 03A离线模块/资源/审批，执行前计划待验证 | PLANNED |
-| AC-04 | Linux真实系统采集 | 08/43 | 双架构测试VM采集与人工核对 | PLANNED |
+| AC-04 | Linux真实系统采集（含有界系统日志事件审计） | 08/13/46/43 | 双架构测试VM采集与人工核对；日志源、时间窗、SSH/sudo/auditd/服务事件及缺失/权限失败证据 | PLANNED |
 | AC-05 | 结构化进程信息 | 09/43 | PID/PPID/path/user/hash且EACCES/竞态 | PLANNED |
 | AC-06 | 端口进程关联 | 10/43 | IPv4/6监听inode-PID与缺权限 | PLANNED |
 | AC-07 | 规则正反例 | 17/44 | 九条规则正反/UNKNOWN/N/A | PLANNED |

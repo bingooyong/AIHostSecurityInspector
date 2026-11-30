@@ -278,6 +278,8 @@ func categoryFor(module string) string {
 		return "persistence"
 	case linux.ModuleSecurityConfig:
 		return "config"
+	case linux.ModuleLogAnalysis:
+		return "log"
 	case linux.ModulePackageInventory:
 		return "package"
 	case linux.ModuleTargetedFileScan:

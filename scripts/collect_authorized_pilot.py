@@ -1,4 +1,4 @@
-"""Operator-only, pinned Collector transport for an explicitly approved quick pilot.
+"""Operator-only, pinned Collector transport for an explicitly approved host pilot.
 
 Detection remains in the Go Collector. This transport has no arbitrary command,
 script, remote path, or argument option. It does not change product SSH policy.
@@ -23,8 +23,11 @@ MODULES = (
     "host_identity", "process_inventory", "network_inventory", "account_inventory",
     "service_inventory", "persistence_inventory", "security_config",
 )
+STANDARD_MODULES = MODULES + ("package_inventory", "targeted_file_scan", "log_analysis")
 PLAN_SCHEMA = "hostsec-memory-pilot-plan-v1"
 CAPTURE_SCHEMA = "hostsec-pilot-capture-v1"
+STANDARD_PLAN_SCHEMA = "hostsec-memory-pilot-plan-v2"
+STANDARD_CAPTURE_SCHEMA = "hostsec-pilot-capture-v2"
 MAX_BINARY = 8 << 20
 MAX_STDOUT = 2 << 20
 MAX_STDERR = 1 << 20
@@ -108,7 +111,7 @@ def load_plan(path, now=None):
         plan = json.loads(local_file(str(Path(path).absolute()), private=True, maximum=65536), object_pairs_hook=unique_object)
     except (ValueError, TypeError, UnicodeError) as error:
         raise PilotError("invalid plan JSON") from error
-    if not isinstance(plan, dict) or set(plan) != PLAN_FIELDS or plan["schema_version"] != PLAN_SCHEMA:
+    if not isinstance(plan, dict) or set(plan) != PLAN_FIELDS or plan["schema_version"] not in (PLAN_SCHEMA, STANDARD_PLAN_SCHEMA):
         raise PilotError("invalid plan fields")
     for field in ("host_id", "scan_id", "attempt_id"):
         pattern = ID_RE if field == "host_id" else ENTITY_RE
@@ -126,8 +129,10 @@ def load_plan(path, now=None):
         raise PilotError("target must be a literal address") from error
     if str(address) != plan["address"] or "%" in plan["address"] or address.is_unspecified or address.is_multicast:
         raise PilotError("invalid target address")
-    if type(plan["port"]) is not int or not 1 <= plan["port"] <= 65535 or plan["profile"] != "quick":
-        raise PilotError("invalid quick endpoint")
+    if type(plan["port"]) is not int or not 1 <= plan["port"] <= 65535 or plan["profile"] not in ("quick", "standard"):
+        raise PilotError("invalid pilot endpoint")
+    if (plan["schema_version"] == PLAN_SCHEMA) != (plan["profile"] == "quick"):
+        raise PilotError("profile requires its versioned plan contract")
     if not isinstance(plan["user"], str) or not re.fullmatch(r"[a-z_][a-z0-9_-]{0,31}", plan["user"]):
         raise PilotError("invalid SSH user")
     if type(plan["root_read_only_exception"]) is not bool or (plan["user"] == "root") != plan["root_read_only_exception"]:
@@ -182,7 +187,10 @@ def fail():
     raise SystemExit(1)
 try:
     modules = ("host_identity", "process_inventory", "network_inventory", "account_inventory", "service_inventory", "persistence_inventory", "security_config")
-    if len(sys.argv) != 7 or not re.fullmatch("[0-9a-f]{64}", sys.argv[1]): fail()
+    if len(sys.argv) not in (7, 8) or not re.fullmatch("[0-9a-f]{64}", sys.argv[1]): fail()
+    profile = sys.argv[7] if len(sys.argv) == 8 else "quick"
+    if profile not in ("quick", "standard"): fail()
+    if profile == "standard": modules += ("package_inventory", "targeted_file_scan", "log_analysis")
     length = int(sys.argv[2])
     if length < 64 or length > 8 * 1024 * 1024 or sys.argv[3] not in modules: fail()
     if any(not re.fullmatch("[A-Za-z][A-Za-z0-9._-]{0,63}", token) for token in sys.argv[4:6]): fail()
@@ -201,7 +209,8 @@ try:
     fcntl.fcntl(fd, fcntl.F_ADD_SEALS, fcntl.F_SEAL_SEAL | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_GROW | fcntl.F_SEAL_WRITE)
     sys.stderr.write(json.dumps({"hostsec_bootstrap":1,"collector_pid":os.getpid(),"collector_sha256":sys.argv[1]}) + "\n")
     sys.stderr.flush()
-    argv = ["hostsec-collector", "collect", "--module", sys.argv[3], "--scan-id", sys.argv[4], "--attempt-id", sys.argv[5], "--host-id", sys.argv[6], "--profile", "quick", "--policy-version", "1.0", "--json"]
+    policy_version = "1.1" if profile == "standard" else "1.0"
+    argv = ["hostsec-collector", "collect", "--module", sys.argv[3], "--scan-id", sys.argv[4], "--attempt-id", sys.argv[5], "--host-id", sys.argv[6], "--profile", profile, "--policy-version", policy_version, "--json"]
     os.execve(fd, argv, {"PATH":"/usr/bin:/bin", "LANG":"C", "LC_ALL":"C"})
 except SystemExit:
     raise
@@ -210,12 +219,23 @@ except BaseException:
 '''.strip()
 
 
+def modules_for(profile):
+    if profile == "quick":
+        return MODULES
+    if profile == "standard":
+        return STANDARD_MODULES
+    raise PilotError("unsupported pilot profile")
+
+
 def ssh_command(plan, module, length):
-    if module not in MODULES:
+    if module not in modules_for(plan["profile"]):
         raise PilotError("unknown module")
-    remote = "/usr/bin/python3 -I -B -S -c " + shlex.quote(REMOTE_LOADER) + " " + " ".join(shlex.quote(str(value)) for value in (
+    values = (
         plan["collector_sha256"], length, module, plan["scan_id"], plan["attempt_id"], plan["host_id"],
-    ))
+    )
+    if plan["profile"] == "standard":
+        values += ("standard",)
+    remote = "/usr/bin/python3 -I -B -S -c " + shlex.quote(REMOTE_LOADER) + " " + " ".join(shlex.quote(str(value)) for value in values)
     return [
         "/usr/bin/ssh", "-F", "/dev/null", "-p", str(plan["port"]), "-l", plan["user"],
         "-i", plan["identity_file"], "-o", "IdentitiesOnly=yes", "-o", "IdentityAgent=none",
@@ -316,7 +336,7 @@ def collect(plan, payload, expiry, runner=run_bounded):
     started = timestamp()
     end = time.monotonic() + min(TOTAL_TIMEOUT, max(0, (expiry - utc_now()).total_seconds()))
     modules, fatal = [], False
-    for module in MODULES:
+    for module in modules_for(plan["profile"]):
         remaining = min(end - time.monotonic(), (expiry - utc_now()).total_seconds())
         if fatal or remaining <= 0:
             result = {"stdout": b"", "stderr": b"", "exit_code": None, "truncated": False, "transport_error_code": "SSH_FAILED" if fatal else "TIMEOUT"}
@@ -335,7 +355,7 @@ def collect(plan, payload, expiry, runner=run_bounded):
             "truncated": result["truncated"], "transport_error_code": result["transport_error_code"],
             "collector_pid": bootstrap_pid(result["stderr"], plan["collector_sha256"]),
         })
-    capture = {"schema_version": CAPTURE_SCHEMA, "host_id": plan["host_id"], "scan_id": plan["scan_id"], "attempt_id": plan["attempt_id"], "profile": "quick", "started_at": started, "completed_at": timestamp(), "collector_sha256": plan["collector_sha256"], "transport": "ssh-memory-pilot", "modules": modules}
+    capture = {"schema_version": CAPTURE_SCHEMA if plan["profile"] == "quick" else STANDARD_CAPTURE_SCHEMA, "host_id": plan["host_id"], "scan_id": plan["scan_id"], "attempt_id": plan["attempt_id"], "profile": plan["profile"], "started_at": started, "completed_at": timestamp(), "collector_sha256": plan["collector_sha256"], "transport": "ssh-memory-pilot", "modules": modules}
     capture_path = out / "capture.json"
     private_write(capture_path, (json.dumps(capture, separators=(",", ":")) + "\n").encode())
     return {"scan_id": plan["scan_id"], "host_id": plan["host_id"], "capture_path": str(capture_path), "module_count": len(modules), "transport_succeeded": sum(item["exit_code"] == 0 and not item["transport_error_code"] and not item["truncated"] for item in modules), "capture_bytes": capture_path.stat().st_size}

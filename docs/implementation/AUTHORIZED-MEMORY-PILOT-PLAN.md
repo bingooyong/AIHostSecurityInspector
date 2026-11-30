@@ -38,3 +38,9 @@ CLI stdout只输出summary（report_path/scan_id/host_id/job_status/integrityOK/
 - Go导入先完整验证普通非symlink/FIFO0600文件与全部envelope/entry绑定，再独占创建全新0700结果目录，拒绝覆写manifest/report；--out用capture目录下新的report子目录，不复用已有根。
 - exit_code必填但允许null；整数-255..255，null无error或nonzero即使body为success也降级失败。collector_pid0..2^31-1仅线索，不自动豁免检测。整个capture时间窗口UTC/end>=start且<=10分钟，不把历史导入视为当前执行授权。
 - SHA为预期artifact/capture元数据，不是远端可信来源证明；AI关闭，真实主机字段/argv/原始stderr不进入Git/模型或stdout。sourceauthunverified与内存Collector自身可能deleted-exe线索必须在报告说明。
+
+## 2026-12-01 standard v2 extension
+
+本文件原有 quick v1 试点契约和历史执行记录保持不变。为完成本次用户要求的同主机复测，新增标准 profile 的独立 v2 契约：`hostsec-memory-pilot-plan-v2`、`hostsec-pilot-capture-v2`，固定十个真实 Collector 模块（quick 七项、package_inventory、targeted_file_scan、log_analysis），policy 版本 1.1。虚拟 vulnerability_correlation、baseline_assessment 不伪装成远端 Collector，导入时生成 unavailable/UNKNOWN。
+
+standard 日志包含固定文本源与 live `/usr/bin/journalctl` 适配；journalctl 只使用固定 24 小时 UTC、JSON、`--no-pager`、`--lines=2000` 和固定字段，达到上限或保留范围不明均为 PARTIAL。真实 standard 复测必须使用新 scan/attempt、重新计算 Collector SHA、独立私有输出目录，并保留旧 quick 结果作为历史证据。

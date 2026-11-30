@@ -1,0 +1,16 @@
+{
+  "status": "PASS_WITH_DOCUMENTATION_DRIFT",
+  "scope": "bounded collector, standard capture v2, journal adapter and observations review; no host/private data",
+  "findings_not_fixed": 5,
+  "target_host_scan": "NOT_RUN",
+  "tests": {
+    "go_race_targeted": 0,
+    "go_vet": 0,
+    "boundaries": 0,
+    "collector_dependencies": 0,
+    "baseline": 0,
+    "python_pilot": 0,
+    "diff_check": 0,
+    "gofmt": 0
+  }
+}

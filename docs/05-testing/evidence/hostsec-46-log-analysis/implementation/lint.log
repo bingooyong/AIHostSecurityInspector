@@ -1,0 +1,5 @@
+internal/collector/linux/security.go:280:1: File is not properly formatted (gofmt)
+	view fileView
+^
+1 issues:
+* gofmt: 1

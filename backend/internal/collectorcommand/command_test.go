@@ -87,6 +87,21 @@ func TestCollectProfilesAndLimits(t *testing.T) {
 	}
 }
 
+func TestLogAuditOnlyStandardFixedModule(t *testing.T) {
+	for _, profile := range []string{"quick", "standard", "deep", "incident-response"} {
+		args := validArgs()
+		args[2], args[10] = "log_analysis", profile
+		req, err := parse(args)
+		if profile == "standard" {
+			if err != nil || req.ModuleID != "log_analysis" {
+				t.Fatalf("standard log module rejected: %v", err)
+			}
+		} else if err == nil {
+			t.Fatalf("log audit profile %s accepted", profile)
+		}
+	}
+}
+
 func TestForcedCommandRejectsControllerAndMalformedInput(t *testing.T) {
 	command := "hostsec-collector " + strings.Join(validArgs(), " ")
 	for _, raw := range []string{"", "hostsec-collector api", "hostsec-collector version", "hostsec collect", command + ";id", command + "\n", strings.Replace(command, " collect ", "  collect ", 1), strings.Replace(command, " collect ", "\tcollect ", 1), strings.Repeat("a", 2049)} {

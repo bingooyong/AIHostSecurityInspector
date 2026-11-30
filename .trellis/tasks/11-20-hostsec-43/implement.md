@@ -1,6 +1,6 @@
 # HOSTSEC-43 实施计划
 
-1. 核对前置任务 HOSTSEC-29, HOSTSEC-19, HOSTSEC-36, HOSTSEC-28, HOSTSEC-42, HOSTSEC-39 的完成证据。
+1. 核对前置任务 HOSTSEC-29, HOSTSEC-19, HOSTSEC-36, HOSTSEC-28, HOSTSEC-42, HOSTSEC-39, HOSTSEC-46 的完成证据。
 2. 加载输入与对应SDD，冻结本任务接口、文件所有权和风险。
 3. 分小步实现：MVP1-6全部与AC01-15逐项真实证据，Linux双架构运行。
 4. 自动化：3-5测试主机矩阵、资源基准、无意外变更、对抗审计；必要静态检查和安全回归。

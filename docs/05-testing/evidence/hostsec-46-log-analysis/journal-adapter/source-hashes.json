@@ -1,0 +1,11 @@
+{
+  "backend/internal/collector/linux/journal.go": "d316ebc77c8a726cf7137fab32c9dc6240451e60f8d80f3ed404037a8965995d",
+  "backend/internal/collector/linux/journal_test.go": "186795362ef81fd949c7d54ab491cdf449945f19852489fc774ebb0d7fbd31b1",
+  "backend/internal/collector/linux/logs.go": "6c91d27d4aa9b81fe719387907f3c2e91258ae944c9704f9fa5e89127087e2d1",
+  "backend/internal/collector/linux/logs_test.go": "b3a6250e7d5455a88c7a790e7e8862009f12c978d7f5ec4754944a536741189e",
+  "backend/internal/collector/linux/dispatch.go": "b617d0dc38945de990981cde97cb7b81b2f4e94ea07554ce9018136b3b05bd50",
+  "backend/tools/check-boundaries/main.go": "e2eedd57fea3e57b87e05ecfba7c93c6dfb969472846b2e00e3cb30c8e4f31bb",
+  "scripts/check_collector.py": "7b19caa9541cfccc4f1821339d453d664b084a5af96a5c4f8005048d93b3c8f0",
+  "backend/internal/policy/profile.go": "6d1f73941ab3b89d11106990aa39314272cfb1968d9222a32f3a586f6aa2747f",
+  "backend/internal/collectorcommand/command.go": "2d17d2432343e73f99672df385959e00959058cb447ee3911a7f2b7c63a8ef6d"
+}

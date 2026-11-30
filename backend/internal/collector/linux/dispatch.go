@@ -28,6 +28,9 @@ func CollectModule(ctx context.Context, root string, live bool, now func() time.
 	case ModuleSecurityConfig:
 		got, _ := (Security{Root: root, Now: now, Live: live}).Collect(ctx, req)
 		return got
+	case ModuleLogAnalysis:
+		got, _ := (Logs{Root: root, Now: now, Live: live}).Collect(ctx, req)
+		return got
 	case ModulePackageInventory:
 		got, _ := (Packages{Root: root, Now: now, Live: live}).Collect(ctx, req)
 		return got

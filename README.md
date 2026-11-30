@@ -44,7 +44,7 @@ make check
 - [产品需求](docs/01-product/PRD.md)、[MVP实施计划](docs/implementation/MVP-PLAN.md)
 - [系统架构](docs/02-architecture/SYSTEM-ARCHITECTURE.md)、[CLI契约](docs/03-sdd/CLI-SDD.md)、[领域模型](docs/03-sdd/DOMAIN-MODEL.md)
 - [安全边界](docs/04-security/SECURITY-BOUNDARIES.md)、[威胁模型](docs/04-security/THREAT-MODEL.md)、[数据治理](docs/04-security/DATA-GOVERNANCE.md)
-- [48节点任务DAG](docs/implementation/TASK-DAG.md)、[机器DAG](docs/implementation/task-dag.json)、[ADR](docs/07-decisions/ADR/)
+- [49节点任务DAG](docs/implementation/TASK-DAG.md)、[机器DAG](docs/implementation/task-dag.json)、[ADR](docs/07-decisions/ADR/)
 - [工具官方资料核查](docs/implementation/TOOL-EVALUATION.md)、[测试策略](docs/05-testing/TEST-STRATEGY.md)、[验收标准](docs/05-testing/ACCEPTANCE-CRITERIA.md)
 
 ## 目录与后续

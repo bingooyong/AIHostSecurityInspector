@@ -37,6 +37,7 @@ type identityRecord struct {
 	Kernel              string       `json:"kernel"`
 	KernelBuild         string       `json:"kernel_build"`
 	Architecture        string       `json:"architecture"`
+	ArchitectureSource  string       `json:"architecture_source"`
 	Hostname            string       `json:"hostname"`
 	BootTime            string       `json:"boot_time"`
 	CPUCount            int          `json:"cpu_count"`
@@ -148,9 +149,25 @@ func (s *System) readIdentity(ctx context.Context, view fileView) (identityRecor
 	if isContext(err) {
 		return identityRecord{}, nil, nil, nil, err
 	}
-	arch, archRef, archWarn, err := readText(ctx, view, "proc/sys/kernel/arch")
-	if isContext(err) {
-		return identityRecord{}, nil, nil, nil, err
+	arch, archRef, archWarn := "", "", ""
+	archSource := "fixture_proc_arch"
+	if s.Live {
+		// /proc/sys/kernel/arch is not a portable Linux source. Uname is a
+		// fixed read-only platform API and observes the running kernel rather
+		// than guessing from the architecture used to build the binary.
+		archSource = "uname_machine"
+		arch, err = liveArchitecture()
+		arch = normalizeArchitecture(arch)
+		if err != nil {
+			archWarn = "architecture_platform_api_unavailable"
+		} else {
+			archRef = "platform:uname_machine"
+		}
+	} else {
+		arch, archRef, archWarn, err = readText(ctx, view, "proc/sys/kernel/arch")
+		if isContext(err) {
+			return identityRecord{}, nil, nil, nil, err
+		}
 	}
 	hostname, hostRef, hostWarn, err := readText(ctx, view, "proc/sys/kernel/hostname")
 	if isContext(err) {
@@ -188,23 +205,24 @@ func (s *System) readIdentity(ctx context.Context, view fileView) (identityRecor
 	fields := parseOSRelease(osRelease)
 	cpuCount, cpuModel := parseCPU(cpuinfo)
 	record := identityRecord{
-		OS:               firstNonEmpty(fields["ID"], "unknown"),
-		Distribution:     firstNonEmpty(fields["NAME"], fields["PRETTY_NAME"], "unknown"),
-		OSVersion:        firstNonEmpty(fields["VERSION_ID"], "unknown"),
-		VersionCodename:  fields["VERSION_CODENAME"],
-		Kernel:           strings.TrimSpace(kernel),
-		KernelBuild:      strings.TrimSpace(build),
-		Architecture:     strings.TrimSpace(arch),
-		Hostname:         strings.TrimSpace(hostname),
-		CPUCount:         cpuCount,
-		CPUModel:         cpuModel,
-		MemoryKB:         parseMemKB(meminfo),
-		Disks:            parseDisks(parts),
-		MachineIDDigest:  digestValue("machine-id", strings.TrimSpace(machineRaw)),
-		BootIDDigest:     digestValue("boot-id", strings.TrimSpace(bootRaw)),
-		View:             "unknown",
-		ContainerSignals: []string{},
-		UnknownFields:    []string{},
+		OS:                 firstNonEmpty(fields["ID"], "unknown"),
+		Distribution:       firstNonEmpty(fields["NAME"], fields["PRETTY_NAME"], "unknown"),
+		OSVersion:          firstNonEmpty(fields["VERSION_ID"], "unknown"),
+		VersionCodename:    fields["VERSION_CODENAME"],
+		Kernel:             strings.TrimSpace(kernel),
+		KernelBuild:        strings.TrimSpace(build),
+		Architecture:       strings.TrimSpace(arch),
+		ArchitectureSource: archSource,
+		Hostname:           strings.TrimSpace(hostname),
+		CPUCount:           cpuCount,
+		CPUModel:           cpuModel,
+		MemoryKB:           parseMemKB(meminfo),
+		Disks:              parseDisks(parts),
+		MachineIDDigest:    digestValue("machine-id", strings.TrimSpace(machineRaw)),
+		BootIDDigest:       digestValue("boot-id", strings.TrimSpace(bootRaw)),
+		View:               "unknown",
+		ContainerSignals:   []string{},
+		UnknownFields:      []string{},
 	}
 	if btime := parseBtime(stat); btime > 0 {
 		record.BootTime = time.Unix(btime, 0).UTC().Format(domain.TimeLayout)
@@ -217,6 +235,17 @@ func (s *System) readIdentity(ctx context.Context, view fileView) (identityRecor
 	missing := missingIdentity(record, machineRaw, bootRaw)
 	_ = err
 	return record, refs, warnings, missing, ctx.Err()
+}
+
+func normalizeArchitecture(name string) string {
+	switch strings.TrimSpace(name) {
+	case "amd64", "x86_64":
+		return "x86_64"
+	case "arm64", "aarch64":
+		return "arm64"
+	default:
+		return strings.TrimSpace(name)
+	}
 }
 
 func missingIdentity(record identityRecord, machineRaw, bootRaw string) []string {

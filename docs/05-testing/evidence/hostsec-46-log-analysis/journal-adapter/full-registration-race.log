@@ -1,0 +1,3 @@
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/policy	1.163s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/collectorcommand	1.438s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/orchestrator	10.717s

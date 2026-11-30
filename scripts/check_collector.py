@@ -11,13 +11,14 @@ ALLOWED = {PREFIX + path for path in (
     "cmd/hostsec-collector", "internal/collectorcommand", "internal/collector",
     "internal/collector/linux", "internal/domain",
 )}
-FORBIDDEN_STDLIB = {"os/exec", "net/http", "database/sql", "plugin"}
+FORBIDDEN_STDLIB = {"net/http", "database/sql", "plugin"}
 
 
 def dependencies(goos=None, goarch=None):
     env = dict(os.environ)
     if goos:
         env.update(GOOS=goos, GOARCH=goarch, CGO_ENABLED="0")
+    source_boundary()
     process = subprocess.run(
         ["go", "list", "-deps", "-json", "./cmd/hostsec-collector"],
         cwd=ROOT / "backend", env=env, capture_output=True, text=True, check=True, timeout=120,
@@ -29,7 +30,7 @@ def dependencies(goos=None, goarch=None):
         package, end = decoder.raw_decode(remaining)
         name = package["ImportPath"]
         if package.get("Standard"):
-            if name in FORBIDDEN_STDLIB:
+            if name in FORBIDDEN_STDLIB and name != "os/exec":
                 raise SystemExit("forbidden Collector dependency: " + name)
         elif name not in ALLOWED:
             raise SystemExit("unapproved Collector dependency: " + name)
@@ -40,6 +41,30 @@ def dependencies(goos=None, goarch=None):
     print(json.dumps({"dependency_gate": "PASS", "target": f"{goos}/{goarch}" if goos else "local",
                       "package_count": len(packages),
                       "project_packages": sorted(ALLOWED), "third_party_packages": []}))
+
+
+def source_boundary():
+    """Keep the journalctl exception in one reviewed source file only."""
+    collector = ROOT / "backend/internal/collector/linux"
+    offenders = []
+    for path in collector.glob("*.go"):
+        text = path.read_text(encoding="utf-8")
+        if '"os/exec"' not in text:
+            continue
+        if path.name != "journal.go":
+            offenders.append(str(path))
+            continue
+        required = ("/usr/bin/journalctl", "exec.CommandContext(ctx, \"/usr/bin/journalctl\"", "--no-pager", "--output=json", "--lines=2000", "journalQueryArgs")
+        missing = [item for item in required if item not in text]
+        if missing:
+            raise SystemExit("journal adapter contract missing: " + ",".join(missing))
+        if text.count("exec.CommandContext(") != 1 or "exec.Command(" in text or "exec.LookPath(" in text:
+            raise SystemExit("journal adapter must have exactly one fixed CommandContext call")
+        forbidden = ("os.Getenv", "exec.Command(", "exec.CommandContext(ctx, os.Getenv", "sh -c", "--shell", "--vacuum", "--rotate", "--flush", "--sync")
+        if any(item in text for item in forbidden):
+            raise SystemExit("journal adapter contains forbidden dynamic/maintenance execution")
+    if offenders:
+        raise SystemExit("forbidden Collector os/exec source: " + ",".join(offenders))
 
 
 def commands():

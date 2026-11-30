@@ -29,8 +29,8 @@ func TestSecurityConfigDoesNotTreatMissingAsCompliant(t *testing.T) {
 	}
 	rec := result.Records[0]
 	ssh := rec["ssh"].(map[string]any)
-	if ssh["permit_root_login"] != "prohibit-password" || ssh["complete_policy"] != true || ssh["include_unresolved"] != false {
-		t.Fatalf("sshd Include was not applied last-wins %+v", ssh)
+	if ssh["permit_root_login"] != "no" || ssh["complete_policy"] != false || ssh["global_parse_complete"] != true || ssh["include_unresolved"] != false {
+		t.Fatalf("sshd first value/static scope was not preserved %+v", ssh)
 	}
 	includes, _ := json.Marshal(ssh["includes"])
 	if !strings.Contains(string(includes), "sshd_config.d") {

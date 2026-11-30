@@ -21,9 +21,15 @@
 | security_config | SSH/sudo/PAM/audit/SELinux/AppArmor/firewall/syslog 的批准字段与关键文件摘要 | include/Match 的有效配置需按支持范围解析，不能将片段当整体有效值 |
 | package_inventory | 本地包数据库、固定 dpkg/rpm 查询；name/version/release/arch/source | 按发行版版本语义；无支持解析器 UNKNOWN，不自动更新包 |
 | targeted_file_scan / file_integrity | 白名单路径的 lstat/owner/mode/size/hash、SUID/SGID/隐藏可执行项 | 不追随越界符号链接、不跨排除挂载；截断/改动竞争记 partial |
-| log_analysis | 明确授权文件/时间窗/事件类型的摘要 | 原始日志仅本地，限制行数/总字节；权限不足/日志清理迹象分别表达 |
+| log_analysis | 明确授权文件/时间窗/事件类型的摘要；SSH认证、sudo/su、账号/权限变化、服务启停、auditd/内核/防火墙相关事件、日志轮转/截断线索；live Linux 的 journald 仅经固定 `/usr/bin/journalctl` 只读适配器读取 | 原始日志仅本地，限制行数/总字节；权限不足、日志源缺失、时间窗不可用、解析失败、日志清理迹象分别表达 |
 
-quick 含前七模块。standard 加 package_inventory、vulnerability_correlation、baseline_assessment、targeted_file_scan；deep 再加 file_integrity、yara_scan、log_analysis。IR 使用批准的定向模块与时间窗，不自动扩大为全盘 deep。
+quick 含前七模块，并只检查日志源健康元数据（不读取大段日志内容）。standard 加 package_inventory、vulnerability_correlation、baseline_assessment、targeted_file_scan、log_analysis；log_analysis 在 standard 使用固定的近期时间窗、事件类型白名单、行数/字节预算和脱敏摘要。deep 在 standard 基础上扩大经过审批的时间窗和事件类型，执行跨 journald/auth/audit/syslog 源关联，再加 file_integrity、yara_scan；deep 的日志扩展仍受路径、时间、行数、字节、IO 和压力预算约束。IR 使用批准的定向模块与时间窗，不自动扩大为全盘 deep。
+
+日志审计不是 `security_config` 的同义词：安全配置只回答 auditd/syslog/journald 是否启用、配置指向何处及关键配置摘要；`log_analysis` 必须读取授权日志源并输出事件摘要、覆盖范围、解析失败和清理线索。没有可读日志不能返回 PASS，只能返回 PARTIAL/UNKNOWN/NOT_APPLICABLE，并在报告中列出缺失源。
+
+固定 journald 适配器只允许 `/usr/bin/journalctl --no-pager --output=json --utc`、冻结 24 小时 UTC 窗口、`--lines=2000` 和固定字段；禁止 `--all`、`--file`、`--directory`、`--vacuum-*`、`--rotate`、`--sync`、`--flush` 及调用方参数。stdout/stderr、单行、进程组和 30 秒预算均有界；2000 行上限、留存未知、消息非字符串和输出溢出均保持 PARTIAL/UNKNOWN。
+
+live Linux 的 journald 适配器是唯一批准的 Collector 内部进程例外：只允许固定、root-owned canonical `/usr/bin/journalctl`、固定参数和最小环境；不得扩展为通用 `os/exec`。固定参数、版本检查、输出/进程组预算和禁用维护操作见 ADR-014 与 `JOURNALCTL-CONTRACT.md`。
 
 ## 3. 工具 Adapter
 

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "policy_id": "hostsec-builtin",
-  "policy_version": "1.0",
+  "policy_version": "1.1",
   "canonical_version": "policy-canonical-v1",
   "mode": "READ_ONLY",
   "profiles": [
@@ -62,7 +62,8 @@
         "package_inventory",
         "vulnerability_correlation",
         "baseline_assessment",
-        "targeted_file_scan"
+        "targeted_file_scan",
+        "log_analysis"
       ],
       "tools": [
         "lynis"
@@ -116,9 +117,9 @@
         "vulnerability_correlation",
         "baseline_assessment",
         "targeted_file_scan",
+        "log_analysis",
         "file_integrity",
-        "yara_scan",
-        "log_analysis"
+        "yara_scan"
       ],
       "tools": [
         "lynis",

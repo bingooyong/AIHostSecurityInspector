@@ -8,6 +8,7 @@ Package: backend (backend/); layer: go. Read the real module and task artifacts 
 - [Operator pilot / offline capture](pilot-capture.md): fixed transport, rootexception scope, private import/report and validation.
 - [SSH failure capture](ssh-failure-capture.md): required for transport/cancellation/raw-evidence changes.
 - [Entrypoint boundaries](entrypoint-boundaries.md): standalone Collector dependencies/SSH parsing and bounded MCP frames.
+- [Linux log analysis](log-analysis.md): bounded multi-source event audit, profile scope, failure states and privacy rules.
 - [Quality and tests](quality-guidelines.md), [errors](error-handling.md), [logging](logging-guidelines.md): required for runtime changes.
 - [Database](database-guidelines.md): storage work only; current local fixture flows use SQLite, while offline asset/plan commands do not open it.
 - Load task prd/design/implement and every relevant JSONL source. Read docs/03-sdd/CLI-SDD.md for current CLI behavior; REPOSITORY-LAYOUT and ADR-008 own monorepo structure.

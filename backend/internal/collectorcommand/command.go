@@ -128,7 +128,7 @@ func moduleAllowed(module, profile string) bool {
 	switch module {
 	case linux.ModuleHostIdentity, linux.ModuleProcessInventory, linux.ModuleNetworkInventory, linux.ModuleAccountInventory, linux.ModuleServiceInventory, linux.ModulePersistenceInventory, linux.ModuleSecurityConfig:
 		return true
-	case linux.ModulePackageInventory, linux.ModuleTargetedFileScan:
+	case linux.ModulePackageInventory, linux.ModuleTargetedFileScan, linux.ModuleLogAnalysis:
 		return profile == domain.ProfileStandard
 	}
 	return false

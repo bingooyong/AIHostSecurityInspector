@@ -1,0 +1,47 @@
+[
+  {
+    "name": "slice-race",
+    "command": [
+      "go",
+      "test",
+      "-race",
+      "-count=1",
+      "internal/collector/linux/system.go",
+      "internal/collector/linux/system_platform_other.go",
+      "internal/collector/linux/process.go",
+      "internal/collector/linux/rootfs.go",
+      "internal/collector/linux/system_test.go",
+      "internal/collector/linux/process_test.go"
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "elapsed_seconds": 4.327905208003358
+  },
+  {
+    "name": "slice-vet",
+    "command": [
+      "go",
+      "vet",
+      "internal/collector/linux/system.go",
+      "internal/collector/linux/system_platform_other.go",
+      "internal/collector/linux/process.go",
+      "internal/collector/linux/rootfs.go",
+      "internal/collector/linux/system_test.go",
+      "internal/collector/linux/process_test.go"
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "elapsed_seconds": 0.3351668749965029
+  },
+  {
+    "name": "boundaries",
+    "command": [
+      "go",
+      "run",
+      "./tools/check-boundaries"
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "elapsed_seconds": 0.23875974999100436
+  }
+]

@@ -239,6 +239,33 @@ class PilotTests(unittest.TestCase):
         self.assertNotIn("private-test-only-secret", stderr.getvalue())
         self.assertEqual(json.loads(stderr.getvalue())["code"], "PILOT_REJECTED")
 
+    def test_standard_versioned_plan_closed_modules_and_capture(self):
+        self.plan.update(schema_version=pilot.STANDARD_PLAN_SCHEMA, profile="standard")
+        self.write_plan()
+        plan, payload, expiry = pilot.load_plan(self.path)
+        calls = []
+        def runner(command, data, timeout):
+            argv = shlex.split(command[-1])
+            self.assertEqual(argv[-1], "standard")
+            calls.append(argv[-5])
+            return {"stdout": b"{}", "stderr": b"", "exit_code": 0, "truncated": False, "transport_error_code": ""}
+        summary = pilot.collect(plan, payload, expiry, runner)
+        self.assertEqual(summary["module_count"], 10)
+        self.assertEqual(calls, list(pilot.STANDARD_MODULES))
+        capture = json.loads((Path(plan["out_dir"]) / "capture.json").read_text())
+        self.assertEqual(capture["schema_version"], pilot.STANDARD_CAPTURE_SCHEMA)
+        self.assertEqual(capture["profile"], "standard")
+        for operation in ("execute_shell", "vulnerability_correlation", "baseline_assessment"):
+            with self.assertRaises(pilot.PilotError):
+                pilot.ssh_command(plan, operation, len(payload))
+
+    def test_cross_version_profiles_rejected_before_dispatch(self):
+        for schema, profile in ((pilot.PLAN_SCHEMA, "standard"), (pilot.STANDARD_PLAN_SCHEMA, "quick"), (pilot.STANDARD_PLAN_SCHEMA, "deep")):
+            self.plan.update(schema_version=schema, profile=profile)
+            self.write_plan()
+            with self.assertRaises(pilot.PilotError):
+                pilot.load_plan(self.path)
+
 
 def utc_now_minus_seconds(seconds):
     return datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(seconds=seconds)

@@ -32,11 +32,11 @@ func Get(name string) (Profile, error) {
 	switch name {
 	case "quick":
 	case "standard", "deep":
-		p.Modules = append(p.Modules, "package_inventory", "vulnerability_correlation", "baseline_assessment", "targeted_file_scan")
+		p.Modules = append(p.Modules, "package_inventory", "vulnerability_correlation", "baseline_assessment", "targeted_file_scan", "log_analysis")
 		p.Limits.AllowedPaths = []string{"/usr/local/bin", "/usr/local/sbin"}
 		p.Tools = []string{"lynis"}
 		if name == "deep" {
-			p.Modules = append(p.Modules, "file_integrity", "yara_scan", "log_analysis")
+			p.Modules = append(p.Modules, "file_integrity", "yara_scan")
 			p.Tools = append(p.Tools, "yara")
 			p.ApprovalRequired = true
 			p.Limits.MaintenanceWindowRequired = true

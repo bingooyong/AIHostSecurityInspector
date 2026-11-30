@@ -1,0 +1,11 @@
+{
+  "backend/internal/collector/linux/logs.go": "d1bfe635e344f051f3c07012742804b9a33c97afeb45cb0d9bae4118c05e8ea8",
+  "backend/internal/collector/linux/logs_test.go": "b3a6250e7d5455a88c7a790e7e8862009f12c978d7f5ec4754944a536741189e",
+  "backend/internal/collector/linux/dispatch.go": "b617d0dc38945de990981cde97cb7b81b2f4e94ea07554ce9018136b3b05bd50",
+  "backend/internal/policy/profile.go": "6d1f73941ab3b89d11106990aa39314272cfb1968d9222a32f3a586f6aa2747f",
+  "backend/internal/policy/profile_test.go": "59822a353862db1de6a0dbdd41fba534c2f89c2efaeaa4ee7ba6dc07f479beb6",
+  "policies/builtin-v1.json": "4aef0ec832b8595489163adeb3cc854182b3dd13cc304bb3e62e3d15bfe141ca",
+  "backend/internal/collectorcommand/command.go": "2d17d2432343e73f99672df385959e00959058cb447ee3911a7f2b7c63a8ef6d",
+  "backend/internal/collectorcommand/command_test.go": "e6ed8fdcc2aed0026a10f685ae85deb3dc29b1e6d7342f77f11e3173218166c3",
+  "backend/internal/orchestrator/inspect.go": "9df94bf3509e230d0fcc50e253accdb563b6c3f275f551600247480bc6cf2874"
+}

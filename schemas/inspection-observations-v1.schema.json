@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hostsec.local/schema/inspection-observations-v1.schema.json",
+  "title": "HostSec deterministic inspection observations",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "scan_id", "host_id", "assessment_code", "risk_level", "conclusion", "requires_human_review", "evidence_refs", "rule_outcome_counts", "ssh", "logs", "tool_coverage", "vulnerability_status", "limitations"],
+  "properties": {
+    "schema_version": {"const": "inspection-observations-v1"},
+    "scan_id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,63}$"},
+    "host_id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,63}$"},
+    "assessment_code": {"enum": ["insufficient_evidence", "limited_observations", "remote_login_risk_observed", "investigation_signals_observed"]},
+    "risk_level": {"enum": ["unknown", "low", "medium", "high", "critical"]},
+    "conclusion": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "requires_human_review": {"const": true},
+    "evidence_refs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "partial_evidence_count": {"type": "integer", "minimum": 0},
+    "excluded_evidence_count": {"type": "integer", "minimum": 0},
+    "validated_finding_count": {"type": "integer", "minimum": 0},
+    "rule_outcome_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "inventory_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "ssh": {"$ref": "#/$defs/ssh"},
+    "logs": {"$ref": "#/$defs/logs"},
+    "tool_coverage": {"type": "object", "additionalProperties": {"type": "string"}},
+    "vulnerability_status": {"const": "UNKNOWN"},
+    "recommended_actions": {"type": "array", "items": {"type": "string"}},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "ssh": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available", "static_root_login", "static_password_authentication", "successful_root_records_at_least", "successful_password_records_at_least", "successful_root_password_records_at_least"],
+      "properties": {
+        "available": {"type": "boolean"},
+        "static_root_login": {"type": "string", "enum": ["yes", "no", "prohibit-password", "without-password", "forced-commands-only", "unknown"]},
+        "static_password_authentication": {"type": "string", "enum": ["yes", "no", "unknown"]},
+        "static_root_login_allowed": {"type": "boolean"},
+        "static_password_auth_allowed": {"type": "boolean"},
+        "global_parse_complete": {"type": "boolean"},
+        "match_unresolved": {"type": "boolean"},
+        "runtime_verified": {"type": "boolean"},
+        "successful_root_records_at_least": {"type": "integer", "minimum": 0},
+        "successful_password_records_at_least": {"type": "integer", "minimum": 0},
+        "successful_root_password_records_at_least": {"type": "integer", "minimum": 0}
+      }
+    },
+    "logs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available", "window_completeness", "sources", "event_record_counts", "retained_record_count", "retained_counts_are_lower_bound"],
+      "properties": {
+        "available": {"type": "boolean"},
+        "since": {"type": "string"},
+        "until": {"type": "string"},
+        "window_completeness": {"type": "string"},
+        "sources": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["source_id", "status", "bytes_read", "lines", "parse_errors", "outside_window", "event_count"], "properties": {"source_id": {"type": "string"}, "status": {"type": "string"}, "bytes_read": {"type": "integer", "minimum": 0}, "lines": {"type": "integer", "minimum": 0}, "parse_errors": {"type": "integer", "minimum": 0}, "outside_window": {"type": "integer", "minimum": 0}, "event_count": {"type": "integer", "minimum": 0}, "tail_limited": {"type": "boolean"}, "changed_during_read": {"type": "boolean"}}}},
+        "event_record_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+        "retained_record_count": {"type": "integer", "minimum": 0},
+        "retained_counts_are_lower_bound": {"const": true}
+      }
+    }
+  }
+}

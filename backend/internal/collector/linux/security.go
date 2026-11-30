@@ -26,15 +26,16 @@ type Security struct {
 }
 
 type securityInventory struct {
-	SSH      sshSettings     `json:"ssh"`
-	Sudo     []fileMeta      `json:"sudo"`
-	PAM      []fileMeta      `json:"pam"`
-	Audit    subsystemStatus `json:"audit"`
-	SELinux  selinuxStatus   `json:"selinux"`
-	AppArmor apparmorStatus  `json:"apparmor"`
-	Logging  []fileMeta      `json:"logging"`
-	Firewall subsystemStatus `json:"firewall"`
-	Caveats  []string        `json:"caveats"`
+	SSH            sshSettings     `json:"ssh"`
+	Sudo           []fileMeta      `json:"sudo"`
+	PAM            []fileMeta      `json:"pam"`
+	Audit          subsystemStatus `json:"audit"`
+	SELinux        selinuxStatus   `json:"selinux"`
+	AppArmor       apparmorStatus  `json:"apparmor"`
+	Logging        []fileMeta      `json:"logging"`
+	LoggingSources []logHealth     `json:"logging_sources"`
+	Firewall       subsystemStatus `json:"firewall"`
+	Caveats        []string        `json:"caveats"`
 }
 
 type sshSettings struct {
@@ -44,6 +45,21 @@ type sshSettings struct {
 	IncludeUnresolved      bool     `json:"include_unresolved"`
 	Source                 string   `json:"source"`
 	CompletePolicy         bool     `json:"complete_policy"`
+	GlobalParseComplete    bool     `json:"global_parse_complete"`
+	RuntimeVerified        bool     `json:"runtime_verified"`
+	MatchUnresolved        bool     `json:"match_unresolved"`
+	Scope                  string   `json:"scope"`
+}
+
+// logHealth is metadata only. Presence and mtime do not prove logging is
+// enabled, readable, retained for a window, or that any events were audited.
+type logHealth struct {
+	SourceID       string `json:"source_id"`
+	Path           string `json:"path"`
+	Status         string `json:"status"`
+	Size           int64  `json:"size_bytes"`
+	ModifiedAt     string `json:"modified_at,omitempty"`
+	ContentAudited bool   `json:"content_audited"`
 }
 
 type subsystemStatus struct {
@@ -120,7 +136,7 @@ func (s Security) Collect(ctx context.Context, req collector.Request) (collector
 
 func readSecurity(ctx context.Context, view fileView) (securityInventory, []string, []string, error) {
 	inv := securityInventory{
-		PAM: []fileMeta{}, Logging: []fileMeta{}, Sudo: []fileMeta{}, Caveats: []string{"missing_config_is_not_compliant"},
+		PAM: []fileMeta{}, Logging: []fileMeta{}, LoggingSources: []logHealth{}, Sudo: []fileMeta{}, Caveats: []string{"missing_config_is_not_compliant", "sshd_static_global_snapshot_not_effective_runtime_policy", "log_source_metadata_is_not_event_audit", "subsystem_config_presence_does_not_prove_running_or_enabled"},
 		SSH:      sshSettings{CompletePolicy: false, Includes: []string{}},
 		Audit:    subsystemStatus{Status: domain.CollectionNotAvailable},
 		SELinux:  selinuxStatus{Status: domain.CollectionNotAvailable},
@@ -233,6 +249,7 @@ func readSecurity(ctx context.Context, view fileView) (securityInventory, []stri
 			warnings = append(warnings, mwarn)
 		}
 	}
+	inv.LoggingSources = readLogHealth(view)
 	if fw, fref, fwarn, ferr := readOptionalText(ctx, view, "proc/net/ip_tables_names"); isContext(ferr) {
 		return inv, refs, warnings, ferr
 	} else if fw != "" {
@@ -245,96 +262,196 @@ func readSecurity(ctx context.Context, view fileView) (securityInventory, []stri
 }
 
 func readSSH(ctx context.Context, view fileView, file string, depth int, seen map[string]struct{}) (sshSettings, []string, []string, error) {
-	set := sshSettings{Includes: []string{}, CompletePolicy: false, IncludeUnresolved: false}
-	raw, ref, warn, err := readOptionalText(ctx, view, file)
-	if isContext(err) {
-		return set, nil, nil, err
+	// Parse only explicit global values. OpenSSH takes the first obtained value
+	// and expands Include at its position. Match evaluation requires connection
+	// context and the running daemon's startup options, neither available here.
+	parser := sshSnapshotParser{view: view, settings: sshSettings{Includes: []string{}, Scope: "static_global_snapshot"}, active: seen}
+	if parser.active == nil {
+		parser.active = map[string]struct{}{}
 	}
-	if raw == "" {
-		set.IncludeUnresolved = true
-		return set, compactRefs(ref), compactRefs(warn, "sshd_include_missing"), nil
-	}
-	set.Source = file
-	refs := []string{ref}
-	warnings := []string{}
-	if warn != "" {
-		warnings = append(warnings, warn)
-	}
-	seen[file] = struct{}{}
-	applySSHD(&set, raw)
-	includes := sshIncludes(raw)
-	if depth >= maxSSHIncludeDepth && len(includes) > 0 {
-		set.IncludeUnresolved = true
-		warnings = append(warnings, "sshd_include_depth_exceeded")
-		set.CompletePolicy = false
-		return set, compactRefs(refs...), compactRefs(warnings...), nil
-	}
-	for _, pattern := range includes {
-		files, ok := expandSSHInclude(view, pattern)
-		if !ok {
-			set.IncludeUnresolved = true
-			warnings = append(warnings, "sshd_include_escape")
-			continue
-		}
-		if len(set.Includes)+len(files) > maxSSHIncludeFiles {
-			set.IncludeUnresolved = true
-			warnings = append(warnings, "sshd_include_limit")
-			break
-		}
-		for _, next := range files {
-			if _, dup := seen[next]; dup {
-				continue
-			}
-			set.Includes = append(set.Includes, next)
-			child, childRefs, childWarn, childErr := readSSH(ctx, view, next, depth+1, seen)
-			if isContext(childErr) {
-				return set, refs, warnings, childErr
-			}
-			refs = append(refs, childRefs...)
-			warnings = append(warnings, childWarn...)
-			if child.IncludeUnresolved {
-				set.IncludeUnresolved = true
-			}
-			if child.PermitRootLogin != "" {
-				set.PermitRootLogin = child.PermitRootLogin
-			}
-			if child.PasswordAuthentication != "" {
-				set.PasswordAuthentication = child.PasswordAuthentication
-			}
-		}
-	}
-	set.CompletePolicy = !set.IncludeUnresolved
-	return set, compactRefs(refs...), compactRefs(warnings...), nil
+	err := parser.read(ctx, file, depth)
+	parser.settings.GlobalParseComplete = err == nil && !parser.settings.IncludeUnresolved && !parser.settings.MatchUnresolved
+	// Retained compatibility field, deliberately never a runtime-policy claim.
+	parser.settings.CompletePolicy = false
+	return parser.settings, compactRefs(parser.refs...), compactRefs(parser.warnings...), err
 }
 
-func applySSHD(set *sshSettings, raw string) {
+type sshSnapshotParser struct {
+	view           fileView
+	settings       sshSettings
+	active         map[string]struct{}
+	refs, warnings []string
+	fileCount      int
+}
+
+func (p *sshSnapshotParser) unresolved(warning string) {
+	p.settings.IncludeUnresolved = true
+	p.warnings = append(p.warnings, warning)
+}
+
+func (p *sshSnapshotParser) read(ctx context.Context, file string, depth int) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if depth > maxSSHIncludeDepth {
+		p.unresolved("sshd_include_depth_exceeded")
+		return nil
+	}
+	if _, active := p.active[file]; active {
+		p.unresolved("sshd_include_cycle")
+		return nil
+	}
+	if p.fileCount >= maxSSHIncludeFiles+1 {
+		p.unresolved("sshd_include_limit")
+		return nil
+	}
+	p.fileCount++
+	p.active[file] = struct{}{}
+	defer delete(p.active, file)
+	raw, ref, warn, err := readText(ctx, p.view, file)
+	if isContext(err) {
+		return err
+	}
+	if ref != "" {
+		p.refs = append(p.refs, ref)
+	}
+	if warn != "" {
+		p.unresolved(warn)
+	}
+	if err != nil {
+		p.unresolved("sshd_source_unavailable")
+		return nil
+	}
+	if depth == 0 {
+		p.settings.Source = file
+	}
+	if strings.HasSuffix(warn, "_truncated") {
+		// An incomplete final line cannot supply a directive value.
+		if i := strings.LastIndexByte(raw, '\n'); i >= 0 {
+			raw = raw[:i]
+		} else {
+			raw = ""
+		}
+	}
+	lines := 0
 	for _, line := range strings.Split(raw, "\n") {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		line = strings.TrimSpace(line)
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
-		fields := strings.Fields(line)
-		if len(fields) < 2 {
+		lines++
+		if lines > 4096 || len(line) > 8192 {
+			p.unresolved("sshd_parse_limit")
+			return nil
+		}
+		fields, ok := sshdFields(line)
+		if !ok || len(fields) < 2 {
+			p.unresolved("sshd_syntax_unresolved")
 			continue
 		}
-		switch strings.ToLower(fields[0]) {
+		key := strings.ToLower(fields[0])
+		if key == "match" {
+			p.settings.MatchUnresolved = true
+			p.warnings = append(p.warnings, "sshd_match_unresolved")
+			return nil
+		}
+		if p.settings.MatchUnresolved {
+			return nil
+		}
+		if key == "include" {
+			for _, pattern := range fields[1:] {
+				files, valid := expandSSHInclude(p.view, pattern)
+				if !valid {
+					p.unresolved("sshd_include_unresolved")
+					continue
+				}
+				for _, next := range files {
+					if depth >= maxSSHIncludeDepth {
+						p.unresolved("sshd_include_depth_exceeded")
+						return nil
+					}
+					if len(p.settings.Includes) >= maxSSHIncludeFiles {
+						p.unresolved("sshd_include_limit")
+						return nil
+					}
+					p.settings.Includes = append(p.settings.Includes, next)
+					if err := p.read(ctx, next, depth+1); err != nil {
+						return err
+					}
+					if p.settings.MatchUnresolved {
+						return nil
+					}
+				}
+			}
+			continue
+		}
+		switch key {
 		case "permitrootlogin":
-			set.PermitRootLogin = fields[1]
+			if len(fields) != 2 || !oneOfSSH(fields[1], "yes", "no", "prohibit-password", "without-password", "forced-commands-only") {
+				p.unresolved("sshd_value_unresolved")
+				continue
+			}
+			if p.settings.PermitRootLogin == "" {
+				p.settings.PermitRootLogin = fields[1]
+			}
 		case "passwordauthentication":
-			set.PasswordAuthentication = fields[1]
+			if len(fields) != 2 || !oneOfSSH(fields[1], "yes", "no") {
+				p.unresolved("sshd_value_unresolved")
+				continue
+			}
+			if p.settings.PasswordAuthentication == "" {
+				p.settings.PasswordAuthentication = fields[1]
+			}
 		}
 	}
+	return nil
 }
 
-func sshIncludes(raw string) []string {
-	out := []string{}
-	for _, line := range strings.Split(raw, "\n") {
-		fields := strings.Fields(strings.TrimSpace(line))
-		if len(fields) >= 2 && strings.EqualFold(fields[0], "include") {
-			out = append(out, fields[1])
+func oneOfSSH(value string, allowed ...string) bool {
+	for _, candidate := range allowed {
+		if value == candidate {
+			return true
 		}
 	}
-	return out
+	return false
+}
+
+// sshdFields recognizes comments and double-quoted arguments without running
+// a shell. Escapes/unterminated quotes are explicitly unsupported, not guessed.
+func sshdFields(line string) ([]string, bool) {
+	fields := []string{}
+	var word strings.Builder
+	quoted := false
+	for _, r := range line {
+		if r == '\\' {
+			return nil, false
+		}
+		if r == '"' {
+			quoted = !quoted
+			continue
+		}
+		if r == '#' && !quoted {
+			break
+		}
+		if (r == ' ' || r == '\t') && !quoted {
+			if word.Len() > 0 {
+				fields = append(fields, word.String())
+				word.Reset()
+			}
+			continue
+		}
+		word.WriteRune(r)
+	}
+	if quoted {
+		return nil, false
+	}
+	if word.Len() > 0 {
+		fields = append(fields, word.String())
+	}
+	return fields, true
 }
 
 func expandSSHInclude(view fileView, pattern string) ([]string, bool) {
@@ -347,9 +464,15 @@ func expandSSHInclude(view fileView, pattern string) ([]string, bool) {
 	}
 	dir, base := path.Split(rel)
 	dir = strings.TrimSuffix(dir, "/")
+	if strings.ContainsAny(dir, "*?[") {
+		return nil, false
+	}
+	if _, err := path.Match(base, ""); err != nil {
+		return nil, false
+	}
 	entries, err := view.ReadDir(dir)
 	if err != nil {
-		return nil, true
+		return nil, isNotExist(err)
 	}
 	out := []string{}
 	for _, entry := range entries {
@@ -364,6 +487,37 @@ func expandSSHInclude(view fileView, pattern string) ([]string, bool) {
 	}
 	sort.Strings(out)
 	return out, true
+}
+
+func readLogHealth(view fileView) []logHealth {
+	sources := []struct{ id, path string }{
+		{"auth_log", "var/log/auth.log"}, {"auth_log", "var/log/secure"},
+		{"syslog", "var/log/syslog"}, {"syslog", "var/log/messages"},
+		{"auditd", "var/log/audit/audit.log"}, {"journald", "var/log/journal"}, {"journald", "run/log/journal"},
+	}
+	out := make([]logHealth, 0, len(sources))
+	for _, source := range sources {
+		state := logHealth{SourceID: source.id, Path: source.path, Status: "not_available"}
+		info, err := view.Lstat(source.path)
+		switch {
+		case isPermission(err):
+			state.Status = "permission_denied"
+		case isNotExist(err):
+		case err != nil:
+			state.Status = "metadata_unavailable"
+		case info.Mode().IsRegular():
+			state.Status = "present_regular"
+			state.Size = info.Size()
+			state.ModifiedAt = info.ModTime().UTC().Format(domain.TimeLayout)
+		case info.IsDir() && source.id == "journald":
+			state.Status = "present_directory"
+			state.ModifiedAt = info.ModTime().UTC().Format(domain.TimeLayout)
+		default:
+			state.Status = "non_regular_or_symlink"
+		}
+		out = append(out, state)
+	}
+	return out
 }
 
 func fixtureRel(p string) (string, bool) {
