@@ -52,7 +52,7 @@ AIHostSecurityInspector/
 - 每个 cmd 只装配实际需要的用例；CLI/MCP/API 复用授权、计划、编排、证据、规则与报告服务，不直接绕过访问 Collector。
 - 特权 Collector 只依赖采集/受限工具和必要数据契约；禁止 import analyzer、模型/HTTP Provider、API/MCP、SQLite/平台存储与任意 Shell。同 module 不等于必须链接所有包；进入 Collector 任务时用 `go list -deps ./cmd/hostsec-collector` 建立并校验传递依赖 allowlist；当前scripts/check_collector.py已检查本机及Linux amd64/arm64，详细合同见.trellis/spec/backend/go/entrypoint-boundaries.md。
 - Linux 平台文件/构建约束只留在 collector/transport 实现，domain/policy 不依赖 Linux syscall。Collector 不反向 import CLI，前端通过版本化 API/Schema 使用能力。
-- 前端有独立 package.json、锁文件、lint/typecheck/test/build；本地控制台已接入 `make check`。这不是企业部署、平台登录或 Playwright 生产验收。`check-boundaries` 仅允许 `internal/api` 直接导入 `net/http`，仍禁止全局 `net`/`os/exec`/`ssh`。
+- 前端有独立 package.json、锁文件、lint/typecheck/test/build；本地控制台已接入 `make check`。这不是企业部署、平台登录或 Playwright 生产验收。`check-boundaries` 仅允许 `internal/api` 直接导入 `net/http`，仍禁止全局 `net`/`ssh`；`os/exec` 仅允许固定 `internal/collector/linux/journal.go` 的 journalctl 适配器，并由独立源码门禁限制。
 - schemas 是机器契约来源；Go struct 与前端类型若生成应校验同步，不能再手写第二份无验证 Schema。样例/部署资源属于仓库根资源，运行时必须显式传入路径或受控打包，不能依赖进程 cwd 猜仓库位置。
 - `.agents/skills` 等现有目录是开发工作流工具安装位置，不迁移或覆盖；产品 Skill 分发源在 integrations，正式安装仍遵循对应客户端约定。
 
