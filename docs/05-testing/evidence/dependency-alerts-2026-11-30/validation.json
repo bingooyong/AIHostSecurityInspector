@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "scope": "read-only advisory inventory/doc verification, no vulnerability remediation",
+  "source": "open-alerts.json",
+  "counts": {
+    "medium": 10,
+    "low": 1,
+    "high": 3,
+    "critical": 1
+  },
+  "locked_paths_match": true,
+  "minimatch_affected_nested_version": "9.0.9",
+  "verified_runtime_sources_unchanged": true,
+  "baseline": {
+    "exit_code": 0,
+    "stdout": "PASS: 48 acyclic task contracts, 22 unchanged source files, 67 local document links\n"
+  },
+  "whitespace_exit": 0
+}

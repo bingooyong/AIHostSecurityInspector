@@ -106,3 +106,9 @@ Moved all Go sources/module/lint into backend; preserved CLI behavior. Systemati
 ### Next Steps
 
 - 继续资源读取/聚合/IO硬预算与MCP协议PARTIAL缺口；43等待双架构多主机实际验收
+
+### 推送后验证补充（Session 3）
+
+- 工作25428b2/会话ac6d307已推送；ac6d307的GitHub run46439054356实际27项PASS（Ubuntu24.04），与本地门禁分开记录。
+- GitHub15项前端dev依赖告警已只读核实，含1critical/3high；锁文件未升级。minimatch匹配嵌套9.0.9而非根3.1.5，原始告警与路径/版本匹配证据保留。
+- 下一优先切片改为FRONTEND-SUPPLY-CHAIN-PLAN（修复/门禁扩展PLANNED），随后资源硬预算/MCP缺口；主控in_progress、43BLOCKED。

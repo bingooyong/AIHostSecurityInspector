@@ -10,3 +10,4 @@
 {"file": "docs/implementation/SSH-FAILURE-CAPTURE-PLAN.md", "reason": "Current approved continuation: bounded SSH transport failure capture and cancellation evidence finalization"}
 {"file": "docs/07-decisions/ADR/ADR-010.md", "reason": "Decision for bounded capture/error semantics and raw/normalized failure evidence"}
 {"file": ".trellis/spec/backend/go/ssh-failure-capture.md", "reason": "Current transport/cancellation/evidence executable contracts; verify against actual implementation"}
+{"file": "docs/implementation/FRONTEND-SUPPLY-CHAIN-PLAN.md", "reason": "Verified post-push dependency alerts; next priority planned only, no dependency upgrade this slice"}

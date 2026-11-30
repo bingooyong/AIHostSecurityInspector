@@ -26,3 +26,5 @@
 2026-11-30 SSH集成审查：独立check复现压力分支预算续期及缺raw被Verify错误提升/篡改覆盖；必要扩展16在manifest按证据聚合，原domain约束保持。实施retry-4/独立review retry-2三个包race/vet/lint绿，完整27门禁运行中；报告/最终hash为当前验收来源。
 
 SSH最终：full-check27门禁PASS，final-checks源hash/历史保护/端到端测试进程清理通过。spec/ADR/PRD/SDD/风险/任务证据已同步，不改变48节点交付计数或43BLOCKED。按既有Git授权提交推送可追溯本轮变更，主控不归档；下一切片资源读取/聚合限制与MCP协议缺口。
+
+推送后补充：GitHub实际提示15项前端npm依赖告警，API+lock核对已完成；告警盘点/风险R21已落盘，整改PLANNED并调整下轮优先级为FRONTEND-SUPPLY-CHAIN-PLAN。当前源码与lock未变，27门禁只按声明范围解释；远端run46439054356状态另核对。

@@ -59,3 +59,11 @@ SC-03 / 中：取消后未开始模块没有raw/hash，仅有normalized对象。
 final-checks.json状态PASS：基线48节点/22原始来源/67文档链接；历史V1、bootstrap、layout-migration无改动；git diff --check退出0；loopback测试端口18080/4173查询无监听（lsof退出1为空结果，不是测试失败）。本次27门禁覆盖当前未提交Collector/MCP和SSH/Evidence等全部改动；旧切片摘要对照没有替代当前运行。
 
 最终结论：当前有界代码切片PASS，无待修复代码发现。仍不宣称远端CI、真实SSH/主机、Linux双架构/多主机或企业身份/MVP总体验收完成；上述范围限制保持，HOSTSEC-43不得因本报告解除BLOCKED。审查代理未提交或推送。
+
+## 推送后事实的最后文档复核
+
+2026-11-30，主会话提供只读GitHub run/Dependabot API结果后，审查代理只从仓库证据复核，没有重新查询网络或运行测试。remote-ci-46439054356.json绑定ac6d307972d702ccb12b650347996a1c919a0c28，run结论success、两条读取命令exit0、27条唯一配置门禁PASS；Ubuntu24.04上当前配置门禁已有实际远端成功记录。这只适用于该提交，不适用于随后文档提交，也不等于真实主机采集/双架构运行或npm告警整改通过。
+
+open-alerts.json记录15项npm开放告警，严重度1critical/3high/10medium/1low与明细一致。逐项locked_candidates/affected_lock_entries路径、版本、dev字段与package-lock核对通过。盘点最初误取minimatch根3.1.5，已修正为typescript-estree下嵌套9.0.9受影响，根3.1.5不在该公告范围；其他包分别@vitest/mocker4.0.8、vite7.2.4、vitest4.0.8。计划明确盘点IMPLEMENTED、修复/门禁扩展PLANNED，没有升级依赖或关闭告警。
+
+package.json的vitest run没有启用UI；这只是当前配置观察，不能推断所有利用路径不可达。报告已将0可达扫描明确为Go govulncheck，不能替代npm漏洞策略。文档补充复核PASS，无剩余文档修正项；15项开放依赖风险仍作为下一切片输入，不能因dev标记或27门禁成功忽略。

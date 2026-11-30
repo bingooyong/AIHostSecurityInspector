@@ -23,7 +23,7 @@
 
 网络context/连接关闭与本地5s协作预算不等于所有文件系统阻塞操作可抢占，不增加堆/IO全进程硬限制。磁盘失败可能留下孤立对象，错误如实返回，不保证全扫描证据原子保存。未收到完整有效原文不伪造raw/hash。host_id为控制端请求标签，strict known_hosts绑定所配key而不是主机输出真实性或已认证caller证明。此lab接口未接平台principal/AuthRef/KnownHostsRef resolver；deep/IR继续拒绝，ready=false。
 
-总48节点及36 IMPLEMENTED/11 PARTIAL/1 BLOCKED不变；43等待真实双架构/多主机验收。远端CI、本轮真实SSH/生产/部署均NOT_RUN。
+总48节点及36 IMPLEMENTED/11 PARTIAL/1 BLOCKED不变；43等待真实双架构/多主机验收。远端CI已在代码提交ac6d307通过（见后续记录）；本轮真实SSH/生产/部署仍NOT_RUN。
 
 ## 当前代码与审查证据
 
@@ -37,8 +37,12 @@
 
 full-check/results.json记录27/27门禁PASS，聚合进程exit0。命令从根执行，进程级选择现有Node24.14.0与模块代理，后端Go1.27.4：`PATH=<existing Node24 bin>:$PATH GOPROXY=https://proxy.golang.org HOSTSEC_EVIDENCE_DIR=docs/05-testing/evidence/ssh-failure-capture-2026-11-30/full-check make check`。实际cwd/命令/退出码/时间均在各log/results；verified-files.json记录本轮Go、脚本、Schema、CI源码摘要，final-checks确认没有测试后代码漂移。
 
-覆盖gofmt、mod verify、vet、全仓race、lint、AST边界、Collector本机/Linux双架构依赖、安全命令进程、CLI/Schema、前端安装/lint/typecheck/单测/build、Playwright浏览器及2条真实loopback E2E、未来契约形状、DAG/来源、govulncheck、SBOM、release回归和四Linux制品、diff。未来Schema形状与Linux交叉编译仍不是对应业务/双架构运行验收。漏洞扫描0可达/0导入包命中，模块级GO-2026-5932公告继续按R18保留不可达说明，不宣称组件无风险。
+覆盖gofmt、mod verify、vet、全仓race、lint、AST边界、Collector本机/Linux双架构依赖、安全命令进程、CLI/Schema、前端安装/lint/typecheck/单测/build、Playwright浏览器及2条真实loopback E2E、未来契约形状、DAG/来源、govulncheck、SBOM、release回归和四Linux制品、diff。未来Schema形状与Linux交叉编译仍不是对应业务/双架构运行验收。Go govulncheck扫描0可达/0导入包命中，模块级GO-2026-5932公告继续按R18保留不可达说明，不宣称组件无风险。
 
 final-checks.json还验证原V1/bootstrap/layout历史字节无变、测试服务18080/4173无残留；环境版本在environment.json。所有新证据独立目录，初始lint与预期失败未覆盖。README/PRD/SDD/spec/ADR010、风险R16/R20、DAG完成证据及相关任务meta同步，交付计数未提高。
 
 收尾采用既有用户Git授权将本轮与前轮可追溯变更提交并推送；具体commit/远端状态以Git实际结果和会话日志为准，不把本报告中的意图写成已发布。hostsec-master仍in_progress，43仍BLOCKED，后续优先资源读取/内存/IO硬预算及MCP协议与平台身份PARTIAL缺口；真实环境验收需实际授权主机/发行版/架构证据。
+
+## 推送后的新增供应链事实
+
+工作提交25428b2与会话提交ac6d307已推送main，GitHub触发质量门禁run46439054356；实际结果已核对为success：Ubuntu24.04的27项配置门禁全部PASS（含两条loopback E2E），证据见remote-ci-46439054356.json。此结论精确绑定ac6d307；后续只有文档/告警盘点变动，不将旧run冒充新提交run。推送响应另报告15项npm开放告警，已用只读Dependabot API及锁文件核实（1critical/3high/10medium/1low，全部dev依赖）；固定Go扫描不覆盖这些告警。来源清单dependency-alerts-2026-11-30/open-alerts.json、R21与FRONTEND-SUPPLY-CHAIN-PLAN已登记，整改/门禁扩展PLANNED，下一切片先处理已确认critical/high；不因dev依赖就忽略风险，不自动合并PR或修改锁文件。

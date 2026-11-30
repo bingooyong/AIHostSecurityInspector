@@ -20,7 +20,8 @@
 | R16 | SSH超时/取消非零退出丢弃stdout，部分证据不能留存 | RunCaptured新增有界输出/错误双通道、严格结果/原字节分离与共享取消收尾；旧Run保持兼容。部分/无效输出无raw，IO不可抢占仍限制 | MITIGATED（本地当前契约）；14/15/16/36；本地27门禁与独立三包测试通过，真实主机NOT_RUN |
 | R17 | MCP任意阻塞io.Reader不能仅靠context中断 | 流所有者close/期限控制；禁止泄漏goroutine伪取消 | OPEN；30/37；2026-11-30独立审查RR-03 |
 | R18 | golang.org/x/crypto@v0.58.0模块公告GO-2026-5932（OpenPGP维护/设计风险） | govulncheck2026-11-30显示0可达、0导入包命中，1模块公告；当前仅受控SSH路径不使用OpenPGP，不自动升级依赖 | OPEN/不可达说明；14/42；continuation supplemental/vulnerability.log |
-| R19 | 当前CI未显式固定Node版本，前端工具链可能随runner镜像漂移 | 本轮用已有Node24.14.0验证并增加frontend/.nvmrc与固定SHA的setup-node配置；远端须独立运行，不能凭本地通过宣称CI通过 | MITIGATED（配置）/远端NOT_RUN；42；Node26兼容诊断见continuation证据 |
+| R19 | 当前CI未显式固定Node版本，前端工具链可能随runner镜像漂移 | 本轮用已有Node24.14.0验证并增加frontend/.nvmrc与固定SHA的setup-node配置；远端须独立运行，不能凭本地通过宣称CI通过 | MITIGATED；42；Node24配置在远端run46439054356/ac6d307实际通过；Node26兼容诊断保留 |
 | R20 | Verify逐对象提升导致缺raw元数据不可读，篡改失败被后续有效对象覆盖 | 按Evidence汇总后更新，缺raw保持unverified，任一对象失败优先；重复Verify/重开GetMetadata/norm篡改回归 | MITIGATED（本地当前契约）；16；SSH独立审查SC-03 |
+| R21 | GitHub15项前端dev依赖告警，含Vitest critical与Vite high；Go扫描不覆盖npm | 已只读核对锁文件/开放告警；升级与npm门禁为PLANNED独立切片，不因dev标记忽略风险 | OPEN；34/42；FRONTEND-SUPPLY-CHAIN-PLAN及dependency-alerts-2026-11-30证据 |
 
 2026-11-30续做关闭的窄缺陷：Collector完整CLI链接/原始强制命令面→独立窄入口与三目标依赖门禁；MCP无界行/尾随JSON→有界分片及严格EOF；详见ADR-009及CONTINUATION-2026-11-30-REVIEW。关闭这些缺陷不改变R02/R06与MVP总验收状态。

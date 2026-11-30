@@ -82,6 +82,6 @@
       "docs/implementation/SSH-FAILURE-CAPTURE-REPORT.md",
       "docs/security/SSH-FAILURE-CAPTURE-REVIEW.md"
     ],
-    "next_step": "SSH failure capture slice passed27local gates and independent audit; master remainsin_progress,43BLOCKED. Next bounded resource reading/aggregation/RSS/IO limits and MCP protocol/platform identity gaps; require real dual-architecture/multihost acceptance before claiming MVP."
+    "next_step": "PRIORITY: review/fix15frontend Dependabot advisories inclcritical/high via FRONTEND-SUPPLY-CHAIN-PLAN in42/34; npm policy extension PLANNED, do not auto-mergePRs. Collector/MCP/SSH27localgates and reviewpassed. Then bounded resourceIO/MCPplatform gaps;43BLOCKED until true dualarch/multihost."
   }
 }

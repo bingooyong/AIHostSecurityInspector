@@ -1,0 +1,452 @@
+{
+  "observed_at": "2026-11-30T14:30:28.092532+00:00",
+  "source": "GitHub Dependabot API read-only; selected metadata only",
+  "source_head": "ac6d307972d702ccb12b650347996a1c919a0c28",
+  "command": [
+    "gh",
+    "api",
+    "--paginate",
+    "repos/bingooyong/AIHostSecurityInspector/dependabot/alerts?state=open&per_page=100"
+  ],
+  "exit_code": 0,
+  "severity_counts": {
+    "medium": 10,
+    "low": 1,
+    "high": 3,
+    "critical": 1
+  },
+  "alerts": [
+    {
+      "number": 15,
+      "package": "minimatch",
+      "ecosystem": "npm",
+      "manifest_path": "frontend/package-lock.json",
+      "severity": "medium",
+      "ghsa_id": "GHSA-g3hv-75wg-m249",
+      "summary": "minimatch has potential denial of service via globparts amplification",
+      "vulnerable_range": ">= 7.0.0, < 11.0.1",
+      "first_patched_version": "11.0.1",
+      "locked_version": "9.0.9",
+      "lock_dev": true,
+      "url": "https://github.com/bingooyong/AIHostSecurityInspector/security/dependabot/15",
+      "locked_candidates": [
+        {
+          "path": "node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch",
+          "version": "9.0.9",
+          "dev": true
+        },
+        {
+          "path": "node_modules/minimatch",
+          "version": "3.1.5",
+          "dev": true
+        }
+      ],
+      "affected_lock_entries": [
+        {
+          "path": "node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch",
+          "version": "9.0.9",
+          "dev": true
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "package": "@vitest/mocker",
+      "ecosystem": "npm",
+      "manifest_path": "frontend/package-lock.json",
+      "severity": "medium",
+      "ghsa_id": "GHSA-qxg6-89mg-rqv8",
+      "summary": "Vitest: Code injection via unauthenticated manual mock registration",
+      "vulnerable_range": ">= 2.1.0-beta.7, < 4.1.12",
+      "first_patched_version": "4.1.12",
+      "locked_version": "4.0.8",
+      "lock_dev": true,
+      "url": "https://github.com/bingooyong/AIHostSecurityInspector/security/dependabot/14",
+      "locked_candidates": [
+        {
+          "path": "node_modules/@vitest/mocker",
+          "version": "4.0.8",
+          "dev": true
+        }
+      ],
+      "affected_lock_entries": [
+        {
+          "path": "node_modules/@vitest/mocker",
+          "version": "4.0.8",
+          "dev": true
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "package": "vite",
+      "ecosystem": "npm",
+      "manifest_path": "frontend/package-lock.json",
+      "severity": "low",
+      "ghsa_id": "GHSA-9jrq-w75r-8gcw",
+      "summary": "Vite: Cross origin script execution through Vite custom middleware",
+      "vulnerable_range": ">= 7.0.0, <= 7.3.6",
+      "first_patched_version": "7.3.7",
+      "locked_version": "7.2.4",
+      "lock_dev": true,
+      "url": "https://github.com/bingooyong/AIHostSecurityInspector/security/dependabot/13",
+      "locked_candidates": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ],
+      "affected_lock_entries": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "package": "vite",
+      "ecosystem": "npm",
+      "manifest_path": "frontend/package-lock.json",
+      "severity": "medium",
+      "ghsa_id": "GHSA-rq7h-c2jc-7f22",
+      "summary": "Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine",
+      "vulnerable_range": ">= 7.0.0, <= 7.3.6",
+      "first_patched_version": "7.3.7",
+      "locked_version": "7.2.4",
+      "lock_dev": true,
+      "url": "https://github.com/bingooyong/AIHostSecurityInspector/security/dependabot/12",
+      "locked_candidates": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ],
+      "affected_lock_entries": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "package": "vite",
+      "ecosystem": "npm",
+      "manifest_path": "frontend/package-lock.json",
+      "severity": "medium",
+      "ghsa_id": "GHSA-r825-w8mm-5pxw",
+      "summary": "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
+      "vulnerable_range": ">= 7.0.0, <= 7.3.6",
+      "first_patched_version": "7.3.7",
+      "locked_version": "7.2.4",
+      "lock_dev": true,
+      "url": "https://github.com/bingooyong/AIHostSecurityInspector/security/dependabot/11",
+      "locked_candidates": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ],
+      "affected_lock_entries": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "package": "vite",
+      "ecosystem": "npm",
+      "manifest_path": "frontend/package-lock.json",
+      "severity": "high",
+      "ghsa_id": "GHSA-587h-7wmj-h5pm",
+      "summary": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows",
+      "vulnerable_range": ">= 7.0.0, <= 7.3.6",
+      "first_patched_version": "7.3.7",
+      "locked_version": "7.2.4",
+      "lock_dev": true,
+      "url": "https://github.com/bingooyong/AIHostSecurityInspector/security/dependabot/10",
+      "locked_candidates": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ],
+      "affected_lock_entries": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "package": "vite",
+      "ecosystem": "npm",
+      "manifest_path": "frontend/package-lock.json",
+      "severity": "medium",
+      "ghsa_id": "GHSA-698v-4r3x-3vcv",
+      "summary": "launch-editor: escapeCmdArgs() omits % escaping on Windows",
+      "vulnerable_range": ">= 7.0.0, <= 7.3.6",
+      "first_patched_version": "7.3.7",
+      "locked_version": "7.2.4",
+      "lock_dev": true,
+      "url": "https://github.com/bingooyong/AIHostSecurityInspector/security/dependabot/9",
+      "locked_candidates": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ],
+      "affected_lock_entries": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "package": "vitest",
+      "ecosystem": "npm",
+      "manifest_path": "frontend/package-lock.json",
+      "severity": "medium",
+      "ghsa_id": "GHSA-82fw-gwwq-j7x9",
+      "summary": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
+      "vulnerable_range": ">= 2.1.0, < 4.1.11",
+      "first_patched_version": "4.1.11",
+      "locked_version": "4.0.8",
+      "lock_dev": true,
+      "url": "https://github.com/bingooyong/AIHostSecurityInspector/security/dependabot/8",
+      "locked_candidates": [
+        {
+          "path": "node_modules/vitest",
+          "version": "4.0.8",
+          "dev": true
+        }
+      ],
+      "affected_lock_entries": [
+        {
+          "path": "node_modules/vitest",
+          "version": "4.0.8",
+          "dev": true
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "package": "@vitest/mocker",
+      "ecosystem": "npm",
+      "manifest_path": "frontend/package-lock.json",
+      "severity": "medium",
+      "ghsa_id": "GHSA-82fw-gwwq-j7x9",
+      "summary": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
+      "vulnerable_range": ">= 2.1.0, < 4.1.11",
+      "first_patched_version": "4.1.11",
+      "locked_version": "4.0.8",
+      "lock_dev": true,
+      "url": "https://github.com/bingooyong/AIHostSecurityInspector/security/dependabot/7",
+      "locked_candidates": [
+        {
+          "path": "node_modules/@vitest/mocker",
+          "version": "4.0.8",
+          "dev": true
+        }
+      ],
+      "affected_lock_entries": [
+        {
+          "path": "node_modules/@vitest/mocker",
+          "version": "4.0.8",
+          "dev": true
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "package": "vite",
+      "ecosystem": "npm",
+      "manifest_path": "frontend/package-lock.json",
+      "severity": "medium",
+      "ghsa_id": "GHSA-v6wh-96g9-6wx3",
+      "summary": "launch-editor: NTLMv2 hash disclosure via UNC path handling on Windows",
+      "vulnerable_range": ">= 7.0.0, <= 7.3.4",
+      "first_patched_version": "7.3.5",
+      "locked_version": "7.2.4",
+      "lock_dev": true,
+      "url": "https://github.com/bingooyong/AIHostSecurityInspector/security/dependabot/6",
+      "locked_candidates": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ],
+      "affected_lock_entries": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "package": "vite",
+      "ecosystem": "npm",
+      "manifest_path": "frontend/package-lock.json",
+      "severity": "medium",
+      "ghsa_id": "GHSA-fx2h-pf6j-xcff",
+      "summary": "vite: `server.fs.deny` bypass on Windows alternate paths",
+      "vulnerable_range": ">= 7.0.0, <= 7.3.4",
+      "first_patched_version": "7.3.5",
+      "locked_version": "7.2.4",
+      "lock_dev": true,
+      "url": "https://github.com/bingooyong/AIHostSecurityInspector/security/dependabot/5",
+      "locked_candidates": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ],
+      "affected_lock_entries": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "package": "vitest",
+      "ecosystem": "npm",
+      "manifest_path": "frontend/package-lock.json",
+      "severity": "critical",
+      "ghsa_id": "GHSA-5xrq-8626-4rwp",
+      "summary": "When Vitest UI server is listening, arbitrary file can be read and executed",
+      "vulnerable_range": ">= 4.0.0, < 4.1.0",
+      "first_patched_version": "4.1.0",
+      "locked_version": "4.0.8",
+      "lock_dev": true,
+      "url": "https://github.com/bingooyong/AIHostSecurityInspector/security/dependabot/4",
+      "locked_candidates": [
+        {
+          "path": "node_modules/vitest",
+          "version": "4.0.8",
+          "dev": true
+        }
+      ],
+      "affected_lock_entries": [
+        {
+          "path": "node_modules/vitest",
+          "version": "4.0.8",
+          "dev": true
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "package": "vite",
+      "ecosystem": "npm",
+      "manifest_path": "frontend/package-lock.json",
+      "severity": "medium",
+      "ghsa_id": "GHSA-4w7w-66w2-5vf9",
+      "summary": "Vite Vulnerable to Path Traversal in Optimized Deps `.map` Handling",
+      "vulnerable_range": ">= 7.0.0, <= 7.3.1",
+      "first_patched_version": "7.3.2",
+      "locked_version": "7.2.4",
+      "lock_dev": true,
+      "url": "https://github.com/bingooyong/AIHostSecurityInspector/security/dependabot/3",
+      "locked_candidates": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ],
+      "affected_lock_entries": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "package": "vite",
+      "ecosystem": "npm",
+      "manifest_path": "frontend/package-lock.json",
+      "severity": "high",
+      "ghsa_id": "GHSA-v2wj-q39q-566r",
+      "summary": "Vite: `server.fs.deny` bypassed with queries",
+      "vulnerable_range": ">= 7.1.0, <= 7.3.1",
+      "first_patched_version": "7.3.2",
+      "locked_version": "7.2.4",
+      "lock_dev": true,
+      "url": "https://github.com/bingooyong/AIHostSecurityInspector/security/dependabot/2",
+      "locked_candidates": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ],
+      "affected_lock_entries": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ]
+    },
+    {
+      "number": 1,
+      "package": "vite",
+      "ecosystem": "npm",
+      "manifest_path": "frontend/package-lock.json",
+      "severity": "high",
+      "ghsa_id": "GHSA-p9ff-h696-f583",
+      "summary": "Vite Vulnerable to Arbitrary File Read via Vite Dev Server WebSocket",
+      "vulnerable_range": ">= 7.0.0, <= 7.3.1",
+      "first_patched_version": "7.3.2",
+      "locked_version": "7.2.4",
+      "lock_dev": true,
+      "url": "https://github.com/bingooyong/AIHostSecurityInspector/security/dependabot/1",
+      "locked_candidates": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ],
+      "affected_lock_entries": [
+        {
+          "path": "node_modules/vite",
+          "version": "7.2.4",
+          "dev": true
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "These are open dependency advisories, not reproduced application exploit paths.",
+    "All15 lock entries are development dependencies; that does not dismiss impact.",
+    "govulncheck covers Go; current27gates do not include npm vulnerability policy.",
+    "No dependency upgraded, PR merged, service enabled or exploit executed."
+  ],
+  "matching_method": "All matching package-lock paths enumerated; existing installed npm semver.satisfies against GitHub range (commas removed as comparator separators). No package added."
+}
