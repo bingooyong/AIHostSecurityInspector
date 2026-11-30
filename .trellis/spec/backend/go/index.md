@@ -5,6 +5,7 @@ Package: backend (backend/); layer: go. Read the real module and task artifacts 
 ## Pre-Development Checklist
 
 - [Directory and module contracts](directory-structure.md): required for every Go/build/CI/path change.
+- [Operator pilot / offline capture](pilot-capture.md): fixed transport, rootexception scope, private import/report and validation.
 - [SSH failure capture](ssh-failure-capture.md): required for transport/cancellation/raw-evidence changes.
 - [Entrypoint boundaries](entrypoint-boundaries.md): standalone Collector dependencies/SSH parsing and bounded MCP frames.
 - [Quality and tests](quality-guidelines.md), [errors](error-handling.md), [logging](logging-guidelines.md): required for runtime changes.

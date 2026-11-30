@@ -23,5 +23,7 @@
 | R19 | 当前CI未显式固定Node版本，前端工具链可能随runner镜像漂移 | 本轮用已有Node24.14.0验证并增加frontend/.nvmrc与固定SHA的setup-node配置；远端须独立运行，不能凭本地通过宣称CI通过 | MITIGATED；42；Node24配置在远端run46439054356/ac6d307实际通过；Node26兼容诊断保留 |
 | R20 | Verify逐对象提升导致缺raw元数据不可读，篡改失败被后续有效对象覆盖 | 按Evidence汇总后更新，缺raw保持unverified，任一对象失败优先；重复Verify/重开GetMetadata/norm篡改回归 | MITIGATED（本地当前契约）；16；SSH独立审查SC-03 |
 | R21 | GitHub15项前端dev依赖告警，含Vitest critical与Vite high；Go扫描不覆盖npm | 已只读核对锁文件/开放告警；升级与npm门禁为PLANNED独立切片，不因dev标记忽略风险 | OPEN；34/42；FRONTEND-SUPPLY-CHAIN-PLAN及dependency-alerts-2026-11-30证据 |
+| R22 | 真实Collector内部源路径提示被strictSSH当作非法证据ID拒绝，手写fake未覆盖真实链路 | 生产wire清空refs并显式原始源字节未保存；真实7fixture→strictconsumer→证据/manifest回归，真实单机试点已返回 | MITIGATED（当前wire）；03/14/16；ADR011 |
+| R23 | 真实Linux架构来源缺失、exe单文件截断、systemd来源与容器命名空间限制导致partial；不能把所有exe_missing当恶意 | 保留partial/UNKNOWN；后续固定平台API与namespace-safe读取/完整hash和资源预算验证，先不虚增覆盖 | OPEN；08/09/12/36/43；本机私有试点报告 |
 
 2026-11-30续做关闭的窄缺陷：Collector完整CLI链接/原始强制命令面→独立窄入口与三目标依赖门禁；MCP无界行/尾随JSON→有界分片及严格EOF；详见ADR-009及CONTINUATION-2026-11-30-REVIEW。关闭这些缺陷不改变R02/R06与MVP总验收状态。

@@ -1,0 +1,19 @@
+cwd=frontend
+$ /Users/bingooyong/Code/01Code/github.com/bingooyong/AIHostSecurityInspector/frontend/node_modules/.bin/playwright test --config /Users/bingooyong/Code/01Code/github.com/bingooyong/AIHostSecurityInspector/build/hostsec-private/isolated-e2e-final/playwright.config.ts
+exit=0
+stdout:
+
+Running 2 tests using 1 worker
+
+  ✓  1 ../build/hostsec-private/isolated-e2e-final/e2e/console.spec.ts:6:5 › loopback API rejects missing identity, self-asserted roles, and live-scan flags (190ms)
+  ✓  2 ../build/hostsec-private/isolated-e2e-final/e2e/console.spec.ts:59:5 › console fetches real loopback hosts and PARTIAL jobs (706ms)
+
+  2 passed (2.4s)
+
+stderr:
+[2m[WebServer] [22m(node:9611) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9627) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9627) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

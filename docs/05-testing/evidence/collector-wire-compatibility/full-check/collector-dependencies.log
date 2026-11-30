@@ -1,0 +1,9 @@
+cwd=.
+$ python3 scripts/check_collector.py --deps-only
+exit=0
+stdout:
+{"dependency_gate": "PASS", "target": "local", "package_count": 116, "project_packages": ["github.com/bingooyong/AIHostSecurityInspector/backend/cmd/hostsec-collector", "github.com/bingooyong/AIHostSecurityInspector/backend/internal/collector", "github.com/bingooyong/AIHostSecurityInspector/backend/internal/collector/linux", "github.com/bingooyong/AIHostSecurityInspector/backend/internal/collectorcommand", "github.com/bingooyong/AIHostSecurityInspector/backend/internal/domain"], "third_party_packages": []}
+{"dependency_gate": "PASS", "target": "linux/amd64", "package_count": 118, "project_packages": ["github.com/bingooyong/AIHostSecurityInspector/backend/cmd/hostsec-collector", "github.com/bingooyong/AIHostSecurityInspector/backend/internal/collector", "github.com/bingooyong/AIHostSecurityInspector/backend/internal/collector/linux", "github.com/bingooyong/AIHostSecurityInspector/backend/internal/collectorcommand", "github.com/bingooyong/AIHostSecurityInspector/backend/internal/domain"], "third_party_packages": []}
+{"dependency_gate": "PASS", "target": "linux/arm64", "package_count": 118, "project_packages": ["github.com/bingooyong/AIHostSecurityInspector/backend/cmd/hostsec-collector", "github.com/bingooyong/AIHostSecurityInspector/backend/internal/collector", "github.com/bingooyong/AIHostSecurityInspector/backend/internal/collector/linux", "github.com/bingooyong/AIHostSecurityInspector/backend/internal/collectorcommand", "github.com/bingooyong/AIHostSecurityInspector/backend/internal/domain"], "third_party_packages": []}
+
+stderr:

@@ -1,0 +1,5 @@
+{
+  "backend/internal/collectorcommand/command.go": "1741728dba2064cbb7f923e9b43b8b46191aa695ca8b2eb31ecf03e2d5caa5c9",
+  "backend/internal/collectorcommand/command_test.go": "e308ed511002af99c765b73fbea25114d892066ea5f9a5ae1e09de94a4c40592",
+  "backend/internal/orchestrator/collector_wire_test.go": "cfa0c572375bc71bcfae70d28cf9ab6c4376fcd5a518875b5533a9d122a2ee55"
+}

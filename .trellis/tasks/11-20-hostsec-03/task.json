@@ -48,7 +48,10 @@
       "docs/security/LAYOUT-INDEPENDENT-REVIEW.md",
       "docs/05-testing/evidence/hostsec-wp5-2026-11-21-quality-path/TASK-MATRIX.md",
       "docs/implementation/CONTINUATION-2026-11-30-REPORT.md",
-      "docs/security/CONTINUATION-2026-11-30-REVIEW.md"
+      "docs/security/CONTINUATION-2026-11-30-REVIEW.md",
+      "docs/implementation/AUTHORIZED-MEMORY-PILOT-REPORT.md",
+      "docs/security/AUTHORIZED-MEMORY-PILOT-REVIEW.md",
+      "docs/security/COLLECTOR-WIRE-COMPATIBILITY-REVIEW.md"
     ],
     "layout_adr": "ADR-008",
     "planning_refinement": "docs/implementation/WP1-DETAILED-PLAN.md",

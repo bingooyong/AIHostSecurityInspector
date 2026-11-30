@@ -1,0 +1,51 @@
+[
+  {
+    "check": "race",
+    "command": [
+      "go",
+      "test",
+      "-race",
+      "-count=1",
+      "./internal/orchestrator",
+      "./internal/cli"
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "elapsed_seconds": 14.246
+  },
+  {
+    "check": "vet",
+    "command": [
+      "go",
+      "vet",
+      "./internal/orchestrator",
+      "./internal/cli"
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "elapsed_seconds": 1.009
+  },
+  {
+    "check": "lint",
+    "command": [
+      "golangci-lint",
+      "run",
+      "./internal/orchestrator/...",
+      "./internal/cli/..."
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "elapsed_seconds": 9.645
+  },
+  {
+    "check": "diff",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "cwd": ".",
+    "exit_code": 0,
+    "elapsed_seconds": 0.049
+  }
+]

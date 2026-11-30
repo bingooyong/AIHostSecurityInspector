@@ -1,0 +1,18 @@
+{
+  "command": [
+    "golangci-lint",
+    "run",
+    "./internal/orchestrator/...",
+    "./internal/cli/..."
+  ],
+  "cwd": "backend",
+  "exit_code": 0,
+  "elapsed_seconds": 2.834,
+  "source_hashes": {
+    "backend/internal/orchestrator/pilot_capture.go": "08e57689fe14744f57d2fce494feab60167456f047401e6c50d7f858a6c1a408",
+    "backend/internal/orchestrator/pilot_capture_test.go": "8e4ccad8a52115de6e2ede3a602af8e19685604412fa46f1b2464e455c18b818",
+    "backend/internal/cli/cli.go": "02dd3284073f08e60d37b6610f6911a03d3547ce4a71122488cdcfcac2ce50e9",
+    "backend/internal/cli/pilot_capture_test.go": "0f555f1862474fd4368c6c4089ff3b864ed32d7fbd4e4aa56395f8f9f9da9f54",
+    "schemas/pilot-capture-v1.schema.json": "515ae8a69277bd85d35fb271d310c4235f9632d1a992fe0c9208e9593a79a4dc"
+  }
+}

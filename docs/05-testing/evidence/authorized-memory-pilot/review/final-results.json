@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "scope": "A fixed operator memory transport and B offline evidence importer reviewed/tested on harmlesslocaldata; no targetnetwork/authentication/privatekeys/actualhostdata by reviewer",
+  "transport_result": "transport-result.json",
+  "import_result": "import-targeted-results.json",
+  "import_lint_result": "import-lint-result.json",
+  "schema_result": "schema-review.json",
+  "source_hashes": {
+    "scripts/collect_authorized_pilot.py": "da9222c66d61f8de8ea90275b10bac0d41ff08d8c9b0aaec2c8820efd414b939",
+    "scripts/test_collect_authorized_pilot.py": "465fb3902ab9737c69b7c3ed25c4629c61b0b3ef98adf852df33a6db427799e3",
+    "backend/internal/orchestrator/pilot_capture.go": "08e57689fe14744f57d2fce494feab60167456f047401e6c50d7f858a6c1a408",
+    "backend/internal/orchestrator/pilot_capture_test.go": "8e4ccad8a52115de6e2ede3a602af8e19685604412fa46f1b2464e455c18b818",
+    "backend/internal/cli/cli.go": "02dd3284073f08e60d37b6610f6911a03d3547ce4a71122488cdcfcac2ce50e9",
+    "backend/internal/cli/pilot_capture_test.go": "0f555f1862474fd4368c6c4089ff3b864ed32d7fbd4e4aa56395f8f9f9da9f54",
+    "schemas/pilot-capture-v1.schema.json": "515ae8a69277bd85d35fb271d310c4235f9632d1a992fe0c9208e9593a79a4dc"
+  },
+  "statement": "A and B separately approved for main operator use with actual user-authorized private bound plan/capture; source authenticity remains unverified, not enterpriseMVPacceptance"
+}

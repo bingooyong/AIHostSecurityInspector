@@ -37,7 +37,11 @@
       "docs/05-testing/evidence/hostsec-wp3-2026-11-21-planned32/TASK-MATRIX.md",
       "docs/05-testing/evidence/hostsec-wp3-2026-11-21-planned32/BLOCKED.md",
       "backend/internal/report/report.go",
-      "docs/05-testing/evidence/hostsec-wp3-2026-11-21-planned32/results.json"
+      "docs/05-testing/evidence/hostsec-wp3-2026-11-21-planned32/results.json",
+      "docs/05-testing/evidence/hostsec-wp5-2026-11-21-quality-path/TASK-MATRIX.md",
+      "docs/implementation/AUTHORIZED-MEMORY-PILOT-REPORT.md",
+      "docs/security/AUTHORIZED-MEMORY-PILOT-REVIEW.md",
+      "docs/security/COLLECTOR-WIRE-COMPATIBILITY-REVIEW.md"
     ],
     "layout_adr": "ADR-008"
   }

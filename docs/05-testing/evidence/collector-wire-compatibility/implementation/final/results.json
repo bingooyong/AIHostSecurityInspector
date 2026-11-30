@@ -1,0 +1,62 @@
+[
+  {
+    "check": "race",
+    "command": [
+      "go",
+      "test",
+      "-race",
+      "-count=1",
+      "./internal/collectorcommand",
+      "./internal/orchestrator"
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "elapsed_seconds": 23.104
+  },
+  {
+    "check": "vet",
+    "command": [
+      "go",
+      "vet",
+      "./internal/collectorcommand",
+      "./internal/orchestrator"
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "elapsed_seconds": 10.554
+  },
+  {
+    "check": "lint",
+    "command": [
+      "golangci-lint",
+      "run",
+      "./internal/collectorcommand/...",
+      "./internal/orchestrator/..."
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "elapsed_seconds": 29.025
+  },
+  {
+    "check": "collector-dependencies",
+    "command": [
+      "python3",
+      "scripts/check_collector.py",
+      "--deps-only"
+    ],
+    "cwd": ".",
+    "exit_code": 0,
+    "elapsed_seconds": 14.21
+  },
+  {
+    "check": "diff",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "cwd": ".",
+    "exit_code": 0,
+    "elapsed_seconds": 0.345
+  }
+]

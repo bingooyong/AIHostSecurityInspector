@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/Users/bingooyong/Code/01Code/github.com/bingooyong/AIHostSecurityInspector/frontend/node_modules/.bin/playwright",
+    "test",
+    "--config",
+    "/Users/bingooyong/Code/01Code/github.com/bingooyong/AIHostSecurityInspector/build/hostsec-private/isolated-e2e-final/playwright.config.ts"
+  ],
+  "cwd": "frontend",
+  "exit_code": 0,
+  "elapsed_seconds": 3.2728552500047954,
+  "scope": "sameassertions isolatedports39080/49173; explicitpinnedlocalplaywright/vite binaries, frontendcwd; no defaults/unknownnpxpackage resolution"
+}

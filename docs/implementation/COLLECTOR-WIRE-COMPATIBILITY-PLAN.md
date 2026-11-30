@@ -1,0 +1,13 @@
+# Collector真实输出与SSH入口兼容修复
+
+用户要求对明确授权主机执行quick巡检；账号例外仍待确认，不登录root、不绕过loopback或strict hostkey。目标/凭据/真实数据仅保存在忽略的build/hostsec-private，不能提交原始敏感记录。
+
+本地核对实际链路发现：Linux七模块的collector.Result.RawRefs是源路径提示而非控制端Evidence ID，standalone直接输出这些路径，但SSH严格接收端要求该数组为空。当前合成SSH回归只用手写空数组，不能证明真实Collector端到端兼容。本切片先修这个确定缺陷，不顺带放开公网/root策略，不合并PR7或增加任意命令。
+
+设计：保留Linux模块内部RawRefs路径语义，本地fixture不改；在独立Collector线协议出口显式清空raw_evidence_refs（控制端Evidence对象尚未产生），不伪造远端证据ID。可把已有有界编码提取为明确生产函数用于standalone run和真实fixture集成回归，保持同一collector.Result外部Schema及原字段，不新加endpoint/命令/依赖。固定警告（包括无提示结果，幂等添加）说明source路径提示未导出，原始源文件字节未被保存；控制端完整JSON仅证明实际收到的结构化采集结果，不称为原始文件取证。编码不得改变records/status/时间/版本或原结果slice。接收端继续拒绝任何peer raw_evidence_refs，不能把peer标签当本地证据对象。
+
+测试必须使用七个实际linux.CollectModule(ctx,已有无害fixture,false,now,req)，经过与生产相同的wire编码函数，再调用现有collectOverSSHResult严格解码并保存证据/manifest，证明接受正确输出且sourcepaths不冒充ID；不使用当前工作站/真实主机。先用旧编码失败回归留证据；加入编码不修改输入、真实refs非空、接收端仍拒绝伪造refs、取消/输出限制既有回归。若出现既有status/time/field兼容问题，报告具体复现再修最小契约，不宽松解码制造成功。
+
+实现代理独占backend/internal/collectorcommand/command.go及测试、必要orchestrator新增wire兼容测试；不修改SSH策略/授权/现有decoder（除测试暴露的独立必要修复须报主控）。主会话负责文档/spec/ADR/任务上下文与后续真实主机访问前置，独立check负责边界和真实fixture链路。新日志docs/05-testing/evidence/collector-wire-compatibility，旧证据不覆盖。所有操作本地可逆，无新增依赖。
+
+验收：7模块实际输出→生产wire→严格controller→证据/manifest；定向race/vet/lint/Collector三架构窄依赖，以及现有整仓27门禁。产品真实远程扫描能力仍PARTIAL，公网/root/部署/真实hostdata需当前用户明确权限与固定执行方案，不以本修复标MVP完成。

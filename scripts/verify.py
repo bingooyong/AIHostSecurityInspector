@@ -23,6 +23,7 @@ commands = [
     ("unit-race", ["go", "test", "-race", "-count=1", "./..."], backend),
     ("lint", ["golangci-lint", "run", "./..."], backend),
     ("boundaries", ["go", "run", "./tools/check-boundaries"], backend),
+    ("pilot-transport", ["python3", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_collect_authorized_pilot.py"], root),
     ("collector-dependencies", ["python3", "scripts/check_collector.py", "--deps-only"], root),
     ("build-local", ["go", "build", "-trimpath", "-o", str(root / "build/hostsec"), "./cmd/hostsec"], backend),
     ("build-collector", ["go", "build", "-trimpath", "-o", str(root / "build/hostsec-collector"), "./cmd/hostsec-collector"], backend),

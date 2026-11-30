@@ -1,0 +1,10 @@
+{
+  "gate": "release-contracts",
+  "command": [
+    "python3",
+    "scripts/test_build_release.py"
+  ],
+  "cwd": ".",
+  "exit_code": 0,
+  "log": "docs/05-testing/evidence/authorized-memory-pilot/supplemental/release-contracts.log"
+}

@@ -1,0 +1,12 @@
+{
+  "reason": "default18080occupiedbyunrelatedJava; no userprocessstopped or reuseExistingServer enabled",
+  "original_failure": "docs/05-testing/evidence/collector-wire-compatibility/full-check/results.json",
+  "scope": "actual existing2E2E assertions with only ports/configpath/api query changed in ignoredtestcopy, no shippedfrontendtestchanges",
+  "runner_sha256": "dced062bab1677112c2f23a557a2c203346449c3217266c0fb85a46a5a3c3bad",
+  "canonical_runner_sha256": "d07ea7743d6880801de9745798f527d3c8cddddad8b89459698e1ac3be5455a6",
+  "e2e_original_sha256": "97abd3a88005edb0e2f5f0f88be33b82c3714f65240791ee42fb40499c2d14ec",
+  "e2e_copy_sha256": "b3afecc153070a575110cd88d0d7ac385f48f554829b7b7b005e54d696bedd6b",
+  "config_path": "/Users/bingooyong/Code/01Code/github.com/bingooyong/AIHostSecurityInspector/frontend/test-results/hostsec-isolated-pilot/playwright.config.ts",
+  "api_port": 39080,
+  "web_port": 49173
+}

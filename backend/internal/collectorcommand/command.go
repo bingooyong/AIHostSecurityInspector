@@ -21,6 +21,8 @@ import (
 const (
 	maxCommandBytes      = 2048
 	maxOutputBytes       = 2 << 20
+	maxWireWarnings      = 196
+	wireProvenance       = "source_path_hints_not_exported_source_file_bytes_not_preserved"
 	defaultPolicyVersion = "1.0"
 	usage                = "Usage: hostsec-collector collect --module ID --scan-id ID --attempt-id ID --host-id ID --profile quick|standard [--policy-version VERSION] [--json]\n"
 )
@@ -172,11 +174,11 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, goos, goa
 	if result.ModuleID != req.ModuleID || !domain.ValidCollectionStatus(result.Status) || !domain.ValidCompleteness(result.Completeness) || len(result.Records) > req.Limits.MaxRecords {
 		return fail(stderr, "INVALID_RESULT", "collector result is invalid", 1)
 	}
-	var payload boundedBuffer
-	if err := json.NewEncoder(&payload).Encode(result); err != nil {
+	payload, err := EncodeWireResult(result)
+	if err != nil {
 		return fail(stderr, "OUTPUT_FAILED", "cannot encode bounded collection result", 1)
 	}
-	if _, err := io.Copy(stdout, &payload.Buffer); err != nil {
+	if _, err := io.Copy(stdout, bytes.NewReader(payload)); err != nil {
 		return fail(stderr, "OUTPUT_FAILED", "cannot write command result", 1)
 	}
 	if ctx.Err() != nil {
@@ -186,6 +188,36 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, goos, goa
 	// collection or a security check passed. Preserve partial/failed statuses so
 	// SSH consumers can retain their evidence rather than discard stdout.
 	return 0
+}
+
+// EncodeWireResult encodes the standalone Collector response, not source-file
+// evidence. Module RawRefs are local source-path hints; controller Evidence IDs
+// do not exist yet and must not be claimed by a remote producer. The controller
+// retains this complete structured JSON as its captured raw transport object.
+// The module result and its backing slices are left unchanged.
+func EncodeWireResult(result collector.Result) ([]byte, error) {
+	result.RawRefs = []string{}
+	result.Warnings = append([]string{}, result.Warnings...)
+	found := false
+	for _, warning := range result.Warnings {
+		if warning == wireProvenance {
+			found = true
+			break
+		}
+	}
+	if !found {
+		result.Warnings = append(result.Warnings, wireProvenance)
+	}
+	// Reserve four slots for controller-observed transport/provenance warnings.
+	// Reject excessive warning output rather than silently truncate coverage.
+	if len(result.Warnings) > maxWireWarnings {
+		return nil, errors.New("collection warning output exceeds limit")
+	}
+	var payload boundedBuffer
+	if err := json.NewEncoder(&payload).Encode(result); err != nil {
+		return nil, err
+	}
+	return payload.Bytes(), nil
 }
 
 type boundedBuffer struct{ bytes.Buffer }

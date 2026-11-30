@@ -1,0 +1,80 @@
+--- frontend/tests/e2e/console.spec.ts
++++ ignored isolated copy
+@@ -1,6 +1,6 @@
+ import { expect, test, type APIRequestContext } from "@playwright/test";
+ 
+-const api = "http://127.0.0.1:18080";
++const api = "http://127.0.0.1:39080";
+ const principal = { "X-HostSec-Principal": "operator-alice" };
+ 
+ test("loopback API rejects missing identity, self-asserted roles, and live-scan flags", async ({ request }) => {
+@@ -57,14 +57,14 @@
+ });
+ 
+ test("console fetches real loopback hosts and PARTIAL jobs", async ({ page, request }) => {
+-  await page.goto("/");
++  await page.goto("/?api=http%3A%2F%2F127.0.0.1%3A39080");
+   await expect(page.getByTestId("status-banner")).toContainText("Forbidden");
+ 
+-  await page.goto("/?principal=operator-zone-b");
++  await page.goto("/?api=http%3A%2F%2F127.0.0.1%3A39080&principal=operator-zone-b");
+   await expect(page.getByTestId("status-banner")).toContainText("Empty");
+   await expect(page.getByText("No authorized hosts are visible to this principal.", { exact: true })).toBeVisible();
+ 
+-  await page.goto("/?principal=operator-alice");
++  await page.goto("/?api=http%3A%2F%2F127.0.0.1%3A39080&principal=operator-alice");
+   await expect(page.getByTestId("host-linux-test-001")).toBeVisible();
+ 
+   const listed = await request.get(`${api}/v1/scans?limit=20&offset=0`, { headers: principal });
+--- frontend/playwright.config.ts
++++ ignored isolated config
+@@ -4,20 +4,20 @@
+ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+-const frontendRoot = path.dirname(fileURLToPath(import.meta.url));
++const frontendRoot = "/Users/bingooyong/Code/01Code/github.com/bingooyong/AIHostSecurityInspector/frontend";
+ const repoRoot = path.resolve(frontendRoot, "..");
+ const hostsec = path.join(repoRoot, "build", "hostsec");
+ const fixtureRoot = path.join(repoRoot, "backend", "internal", "collector", "linux", "testdata", "host");
+ const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "hostsec-e2e-"));
+ 
+ export default defineConfig({
+-  testDir: "./tests/e2e",
++  testDir: "/Users/bingooyong/Code/01Code/github.com/bingooyong/AIHostSecurityInspector/frontend/test-results/hostsec-isolated-pilot/e2e",
+   fullyParallel: false,
+   workers: 1,
+   timeout: 60_000,
+   reporter: [["list"]],
+   use: {
+-    baseURL: "http://127.0.0.1:4173",
++    baseURL: "http://127.0.0.1:49173",
+     trace: "off"
+   },
+   webServer: [
+@@ -26,7 +26,7 @@
+         hostsec,
+         "api",
+         "--listen",
+-        "127.0.0.1:18080",
++        "127.0.0.1:39080",
+         "--file",
+         path.join(repoRoot, "examples", "hosts.yaml"),
+         "--identities",
+@@ -38,13 +38,13 @@
+       ]
+         .map(shellQuote)
+         .join(" "),
+-      url: "http://127.0.0.1:18080/healthz",
++      url: "http://127.0.0.1:39080/healthz",
+       reuseExistingServer: false,
+       timeout: 30_000
+     },
+     {
+-      command: "npx vite preview --host 127.0.0.1 --port 4173 --strictPort",
+-      url: "http://127.0.0.1:4173",
++      command: "npx vite preview --host 127.0.0.1 --port 49173 --strictPort",
++      url: "http://127.0.0.1:49173",
+       reuseExistingServer: false,
+       timeout: 30_000
+     }

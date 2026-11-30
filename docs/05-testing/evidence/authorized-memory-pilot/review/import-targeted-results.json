@@ -1,0 +1,31 @@
+{
+  "scope": "offlinefixturecaptureimport/sharedEvidenceRulesReport/privateCLI andmalformedrejections, notlivehostdata",
+  "results": [
+    {
+      "check": "import-race",
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/orchestrator",
+        "./internal/cli"
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "elapsed_seconds": 16.181
+    },
+    {
+      "check": "import-vet",
+      "command": [
+        "go",
+        "vet",
+        "./internal/orchestrator",
+        "./internal/cli"
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "elapsed_seconds": 4.151
+    }
+  ]
+}

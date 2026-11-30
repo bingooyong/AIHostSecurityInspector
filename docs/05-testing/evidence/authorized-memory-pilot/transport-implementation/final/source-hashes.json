@@ -1,0 +1,4 @@
+{
+  "scripts/collect_authorized_pilot.py": "da9222c66d61f8de8ea90275b10bac0d41ff08d8c9b0aaec2c8820efd414b939",
+  "scripts/test_collect_authorized_pilot.py": "465fb3902ab9737c69b7c3ed25c4629c61b0b3ef98adf852df33a6db427799e3"
+}

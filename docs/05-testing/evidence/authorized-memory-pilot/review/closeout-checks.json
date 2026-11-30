@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "scope": "independent closeout only; no network or private host capture read; logs and hashes verified, not test rerun",
+  "quality_unique_pass_gates": 28,
+  "gate_log_exit_and_source_match": true,
+  "verified_file_hashes_matched": 214,
+  "frontend_e2e_tests_passed": 2,
+  "frontend_tracked_diff_empty": true,
+  "isolation_patch_review": "only ports, existing API query, configuration/test import paths and pinned local binaries; assertions unchanged",
+  "prior_failure_evidence_preserved": true,
+  "public_changed_file_count_checked": 173,
+  "public_target_address_and_private_key_hits": {
+    "target_address": [],
+    "private_key": []
+  },
+  "configured_gate_set_exact_match": true
+}

@@ -1,0 +1,8 @@
+cwd=backend
+$ golangci-lint run ./internal/collectorcommand/... ./internal/orchestrator/...
+exit=3
+stdout:
+
+stderr:
+Error: parallel golangci-lint is running
+The command is terminated due to an error: parallel golangci-lint is running

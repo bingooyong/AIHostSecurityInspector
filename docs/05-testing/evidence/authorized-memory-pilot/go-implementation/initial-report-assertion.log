@@ -1,0 +1,13 @@
+cwd=backend
+$ go test -count=1 ./internal/orchestrator -run TestPilotCaptureActualModulesPersistAndGenerateReports -v
+exit=1
+scope=new test incorrectly checked report.Document.Integrity after JSON decode even though field has json:-; assertion corrected to persisted Verify and report limitations/Markdown; not an implementation failure hidden by test changes
+stdout:
+=== RUN   TestPilotCaptureActualModulesPersistAndGenerateReports
+    pilot_capture_test.go:93: shared engine output missing: evidence=7 rules=9
+--- FAIL: TestPilotCaptureActualModulesPersistAndGenerateReports (0.21s)
+FAIL
+FAIL	github.com/bingooyong/AIHostSecurityInspector/backend/internal/orchestrator	0.595s
+FAIL
+
+stderr:

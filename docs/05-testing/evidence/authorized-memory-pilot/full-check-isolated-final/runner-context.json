@@ -1,0 +1,11 @@
+{
+  "scope": "same assertion logic; only exact imports/config path/ports and existing api query adapted in ignored testcopy outsideVitest root",
+  "reason": "unrelatedJavaowns18080; no existingservicekilled; earliercopyinsidefrontendVitestdiscovery causedfailure, removedonlyownedgeneratedcopy andretainedlogs",
+  "canonical_runner_sha256": "7ccdbce6c0491f190d469840ed606134f73c37303bc7505840cce15c0a5a6695",
+  "runner_sha256": "d58aeedaa6d7103c2b4e4c0fbccc477af65fbdace3d2701635d20a08445db8ab",
+  "e2e_original_sha256": "97abd3a88005edb0e2f5f0f88be33b82c3714f65240791ee42fb40499c2d14ec",
+  "e2e_copy_sha256": "9504518bfb3b434339d8fb2acd0bdcd2c2389c50f63bb271545b9cece4f043e8",
+  "config_path": "/Users/bingooyong/Code/01Code/github.com/bingooyong/AIHostSecurityInspector/build/hostsec-private/isolated-e2e-final/playwright.config.ts",
+  "api_port": 39080,
+  "web_port": 49173
+}

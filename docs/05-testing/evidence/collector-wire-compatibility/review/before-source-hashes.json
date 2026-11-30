@@ -1,0 +1,8 @@
+{
+  "backend/internal/collectorcommand/command.go": "9dcaee07bc390c9e1a17e5b6847d458d077c42f17616f6e299999c8496970182",
+  "backend/internal/orchestrator/ssh_capture.go": "0b7d957b7cc6d26643c57b51745a3a5b4b48fb773776fa39c7cde616a6408fbe",
+  "backend/internal/collector/module.go": "c79e8aaa481eab50a1ad0e1acbffbfe5349534731f907deb20e2cfe90c6d37c0",
+  "backend/internal/collector/linux/system.go": "3a60c5bbe360e6ab55632a29170d78f5839916670df547e621ebd6518e56c279",
+  "backend/internal/transport/ssh/policy.go": "c1d5ea5fead2cec3e750a7614959ecc4a4bc45a0d8f2f593220e1105a859cf26",
+  "backend/internal/transport/ssh/loopback.go": "572d702920bd21a5a2ccc2ebaeece89489a059b13240a57a9421502d0fcc56e6"
+}

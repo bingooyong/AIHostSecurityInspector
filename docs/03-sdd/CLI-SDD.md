@@ -29,3 +29,9 @@ stdout 只有命令结果，--json 输出可解析单个 JSON；结构化错误�
 ## 验证
 
 Go 单测资产重复/缺授权/strict host key/路径和目标注入/过大输入/别名/多文档，四 Profile、deep 审批需求、越权整组拒绝、未知 CLI flags、JSON stdout；构建 CLI 后进程级 smoke，用 Schema 校验正常输出和反例。交叉编译 Linux amd64/arm64 只证明构建。
+
+## 显式operator试点的离线report-capture
+
+已实现`hostsec report-capture --file CAPTURE --host HOST_ID --scan-id SCAN_ID --collector-sha256 SHA --out NEW_ABS_DIR --json`。本机24MiB有界私有普通文件、精确字段/重复键/EOF、期望host/scan/hash、quick/固定七模块、每module2MiB canonical base64和错误状态校验，完整输入合法后才创建全新0700目录。只复用证据/规则/JSON+MD报告，不拨号/执行主机命令/AI Provider；stdout只返回summary计数/路径，raw/argv仅本机0600。cap自报metadata不等于来源签名。
+
+scripts/collect_authorized_pilot.py是当前用户明确授权的单主机operator-only试点运输，固定摘要+memfd/七模块+strictpin+私有短时plan；不是Agent/MCP/API任意执行入口，不解除产品loopback/nonroot默认、不开放hostsec scan。用户明确root只读例外只用于当前主机，不作全平台root策略。

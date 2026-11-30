@@ -39,7 +39,7 @@ make check
 
 ## 工程入口
 
-- [SSH失败证据续做报告](docs/implementation/SSH-FAILURE-CAPTURE-REPORT.md)、[Collector/MCP续做报告](docs/implementation/CONTINUATION-2026-11-30-REPORT.md)、[首次执行报告](docs/implementation/BOOTSTRAP-REPORT.md)、[验收结果](docs/05-testing/ACCEPTANCE-RESULTS.md)、[对抗审计](docs/security/ADVERSARIAL-REVIEW.md)
+- [授权单机只读试点](docs/implementation/AUTHORIZED-MEMORY-PILOT-REPORT.md)、[SSH失败证据续做报告](docs/implementation/SSH-FAILURE-CAPTURE-REPORT.md)、[Collector/MCP续做报告](docs/implementation/CONTINUATION-2026-11-30-REPORT.md)、[首次执行报告](docs/implementation/BOOTSTRAP-REPORT.md)、[验收结果](docs/05-testing/ACCEPTANCE-RESULTS.md)、[对抗审计](docs/security/ADVERSARIAL-REVIEW.md)
 - [仓库盘点](docs/00-project-inventory.md)、[来源审查](docs/implementation/SOURCE-REVIEW.md)
 - [产品需求](docs/01-product/PRD.md)、[MVP实施计划](docs/implementation/MVP-PLAN.md)
 - [系统架构](docs/02-architecture/SYSTEM-ARCHITECTURE.md)、[CLI契约](docs/03-sdd/CLI-SDD.md)、[领域模型](docs/03-sdd/DOMAIN-MODEL.md)

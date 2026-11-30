@@ -1,0 +1,54 @@
+{
+  "scope": "local fixture/command/strictcontroller and real temporaryEvidenceStore; no target access",
+  "results": [
+    {
+      "gate": "race",
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/collectorcommand",
+        "./internal/orchestrator"
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "elapsed_seconds": 30.853
+    },
+    {
+      "gate": "vet",
+      "command": [
+        "go",
+        "vet",
+        "./internal/collectorcommand",
+        "./internal/orchestrator"
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "elapsed_seconds": 11.681
+    },
+    {
+      "gate": "lint",
+      "command": [
+        "golangci-lint",
+        "run",
+        "./internal/collectorcommand/...",
+        "./internal/orchestrator/..."
+      ],
+      "cwd": "backend",
+      "exit_code": 3,
+      "elapsed_seconds": 8.728
+    },
+    {
+      "gate": "collector-dependencies",
+      "command": [
+        "python3",
+        "scripts/check_collector.py",
+        "--deps-only"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_seconds": 17.752
+    }
+  ]
+}

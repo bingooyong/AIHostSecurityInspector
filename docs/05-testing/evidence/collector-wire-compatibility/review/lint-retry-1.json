@@ -1,0 +1,13 @@
+{
+  "gate": "lint",
+  "command": [
+    "golangci-lint",
+    "run",
+    "./internal/collectorcommand/...",
+    "./internal/orchestrator/..."
+  ],
+  "cwd": "backend",
+  "exit_code": 0,
+  "elapsed_seconds": 6.492,
+  "reason": "firstindependentlintcollidedwithimplementationrunner; originalexit3logretained"
+}

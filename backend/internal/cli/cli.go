@@ -51,6 +51,7 @@ Usage:
   hostsec preflight --file PATH --intent-file PATH [--approval PATH] [--trust-store PATH] [--journal PATH] [--ledger PATH] [--consume] [--json]
   hostsec inspect-fixture --file PATH --host ID --root ABS_PATH --out DIR --profile quick|standard [--json]
   hostsec inspect-local --file PATH --host ID --out DIR --profile quick|standard [--identity PATH --known-hosts PATH] [--json]
+  hostsec report-capture --file CAPTURE --host ID --scan-id ID --collector-sha256 SHA256 --out NEW_ABS_DIR --json
   hostsec collect --module ID --scan-id ID --attempt-id ID --host-id ID --profile NAME --json
   hostsec mcp stdio --file PATH --identities PATH --principal ID [--root ABS_PATH] [--out DIR]
   hostsec api --listen 127.0.0.1:PORT --file PATH --identities PATH [--root ABS_PATH] [--out DIR]
@@ -60,6 +61,7 @@ This release plans and verifies approvals offline. hostsec scan remains unsuppor
 inspect-fixture, mcp stdio and localhost api reuse the same authorization kernel.
 They read synthetic fixtures only and never set collector_available or scan_ready.
 inspect-local collects an authorized loopback host only and also leaves those flags false.
+report-capture imports an operator-provided local pilot capture offline; stdout contains counts and report path only.
 mcp serve remains unsupported. API bind is loopback-only. Local identities are not a platform IdP.
 `
 
@@ -99,6 +101,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(io.Discard)
 	jsonOut := fs.Bool("json", false, "machine-readable JSON")
 	var file, host, targets, profile, against, requester, validFrom, validUntil, windowStart, windowEnd, timezone, intentFile, approvalFile, trustStore, inspectRoot, outDir, identities, principal, listen, journalPath, ledgerPath, identityPath, knownHostsPath string
+	var captureScanID, captureCollectorSHA256 string
 	var dryRun, consume bool
 	var timeoutSeconds, maxConcurrency int
 	action := ""
@@ -162,6 +165,12 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		fs.StringVar(&identityPath, "identity", "", "SSH identity path")
 		fs.StringVar(&knownHostsPath, "known-hosts", "", "strict known_hosts path")
 		fs.IntVar(&timeoutSeconds, "timeout-seconds", 0, "optional command deadline")
+	case "report-capture":
+		fs.StringVar(&file, "file", "", "private local pilot capture JSON")
+		fs.StringVar(&host, "host", "", "expected host ID")
+		fs.StringVar(&captureScanID, "scan-id", "", "expected scan ID")
+		fs.StringVar(&captureCollectorSHA256, "collector-sha256", "", "expected Collector artifact digest")
+		fs.StringVar(&outDir, "out", "", "new absolute private report directory")
 	case "mcp":
 		if len(rest) == 0 {
 			return fail(stderr, "INVALID_ARGUMENT", "mcp action is required", 2)
@@ -215,6 +224,20 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return fail(stderr, "CANCELLED", "operation cancelled", 1)
 	}
 	switch command {
+	case "report-capture":
+		summary, err := orchestrator.ReportPilotCapture(ctx, orchestrator.PilotCaptureRequest{
+			File: file, ExpectedHostID: host, ExpectedScanID: captureScanID, ExpectedCollectorSHA256: captureCollectorSHA256, OutDir: outDir,
+		})
+		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+			return fail(stderr, "CANCELLED", "capture report operation cancelled", 1)
+		}
+		if errors.Is(err, orchestrator.ErrPilotCapture) {
+			return fail(stderr, "CAPTURE_REJECTED", "pilot capture input or binding is invalid", 2)
+		}
+		if err != nil {
+			return fail(stderr, "REPORT_FAILED", "pilot capture report could not be written", 1)
+		}
+		return output(stdout, stderr, true, summary, "")
 	case "version":
 		return output(stdout, stderr, *jsonOut, map[string]string{"version": Version, "go_version": runtime.Version()}, Version)
 	case "doctor":

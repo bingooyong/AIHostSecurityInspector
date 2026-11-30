@@ -11,3 +11,8 @@
 {"file": "docs/07-decisions/ADR/ADR-010.md", "reason": "Decision for bounded capture/error semantics and raw/normalized failure evidence"}
 {"file": ".trellis/spec/backend/go/ssh-failure-capture.md", "reason": "Current transport/cancellation/evidence executable contracts; verify against actual implementation"}
 {"file": "docs/implementation/FRONTEND-SUPPLY-CHAIN-PLAN.md", "reason": "Verified post-push dependency alerts; next priority planned only, no dependency upgrade this slice"}
+{"file": "docs/implementation/COLLECTOR-WIRE-COMPATIBILITY-PLAN.md", "reason": "Requested realhost inspection uncovered actualCollector/strictSSH wire incompatibility; local repair before real scan"}
+{"file": "docs/07-decisions/ADR/ADR-011.md", "reason": "Freeze actual producer/controller source hint vs Evidence reference contract"}
+{"file": "docs/implementation/AUTHORIZED-MEMORY-PILOT-PLAN.md", "reason": "Latest explicit root readonly singlehost pilot: pinned in-memory Collector and offline evidence report, defaultguards preserved"}
+{"file": "docs/07-decisions/ADR/ADR-012.md", "reason": "Explicitownerpilot scope; closed memory transport and strict offline capture contracts"}
+{"file": ".trellis/spec/backend/go/pilot-capture.md", "reason": "Explicitownerpilot scope; closed memory transport and strict offline capture contracts"}

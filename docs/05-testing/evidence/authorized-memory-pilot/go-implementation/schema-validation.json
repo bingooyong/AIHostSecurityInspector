@@ -1,0 +1,36 @@
+{
+  "schema": "schemas/pilot-capture-v1.schema.json",
+  "validator": "jsonschema Draft202012Validator+FormatChecker",
+  "exit_code": 0,
+  "scope": "Schema shape validation only; runtime adds duplicate keys, host/scan/hash binding, chronology, decoded/canonical base64 and private IO checks",
+  "cases": [
+    {
+      "case": "valid missing-exit explicit-null failure metadata",
+      "accepted": true
+    },
+    {
+      "case": "null bool",
+      "accepted": false
+    },
+    {
+      "case": "unknown module",
+      "accepted": false
+    },
+    {
+      "case": "oversized exit",
+      "accepted": false
+    },
+    {
+      "case": "oversized pid",
+      "accepted": false
+    },
+    {
+      "case": "untrusted errorcode",
+      "accepted": false
+    },
+    {
+      "case": "missing nullable exit field",
+      "accepted": false
+    }
+  ]
+}

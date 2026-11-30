@@ -1,0 +1,12 @@
+cwd=frontend
+$ npm run e2e
+exit=1
+stdout:
+
+> hostsec-frontend@0.1.0-dev e2e
+> playwright test
+
+Error: http://127.0.0.1:18080/healthz is already used, make sure that nothing is running on the port/url or set reuseExistingServer:true in config.webServer.
+
+
+stderr:

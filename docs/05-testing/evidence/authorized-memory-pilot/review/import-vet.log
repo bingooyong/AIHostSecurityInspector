@@ -1,0 +1,6 @@
+cwd=backend
+$ go vet ./internal/orchestrator ./internal/cli
+exit=0
+stdout:
+
+stderr:

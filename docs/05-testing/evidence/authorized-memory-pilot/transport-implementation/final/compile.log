@@ -1,0 +1,6 @@
+cwd=.
+$ python3 -m py_compile scripts/collect_authorized_pilot.py scripts/test_collect_authorized_pilot.py
+exit=0
+stdout:
+
+stderr:

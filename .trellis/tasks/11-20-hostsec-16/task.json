@@ -44,7 +44,10 @@
       "docs/05-testing/evidence/hostsec-wp5-2026-11-21-quality-path/TASK-MATRIX.md",
       "docs/implementation/SSH-FAILURE-CAPTURE-PLAN.md",
       "docs/implementation/SSH-FAILURE-CAPTURE-REPORT.md",
-      "docs/security/SSH-FAILURE-CAPTURE-REVIEW.md"
+      "docs/security/SSH-FAILURE-CAPTURE-REVIEW.md",
+      "docs/implementation/AUTHORIZED-MEMORY-PILOT-REPORT.md",
+      "docs/security/AUTHORIZED-MEMORY-PILOT-REVIEW.md",
+      "docs/security/COLLECTOR-WIRE-COMPATIBILITY-REVIEW.md"
     ],
     "layout_adr": "ADR-008"
   }

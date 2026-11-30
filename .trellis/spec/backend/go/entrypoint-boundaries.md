@@ -52,3 +52,7 @@ collectorcommand tests inject a fake dispatcher and assert no dispatch for unsaf
 Wrong: hostsec basename decides whether the entire controller becomes a privileged Collector. Correct: separately linked narrow cmd/hostsec-collector.
 
 Wrong: assume Linux arm64 runs on Darwin arm64 because GOARCH matches. Correct: execute only a native GOOS/GOARCH artifact; Linux cross artifacts retain CROSS_BUILD_ONLY.
+
+## Collector source hints on the SSH wire
+
+Linux Result.RawRefs currently contains internal source path hints, not persisted controller Evidence IDs. The standalone production wire encoder must copy the result, export raw_evidence_refs as an empty array, and append a fixed source-file-bytes-not-preserved warning (idempotently, including results with no hints). Preserve caller-owned RawRefs/warnings/records and statuses. Enforce the resulting196warning and2MiB encoded limits, fail closed on overflow. Do not make the SSH decoder accept forged peer Evidence IDs to conceal a producer mismatch. See ADR-011 and the actual seven-module fixture round-trip; received JSON raw is a structured collection record, not original source files.

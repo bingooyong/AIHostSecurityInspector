@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "scope": "Draft202012schema structure, ordinaryentry, nullableexit, requiredentryfields; semanticlabels/base64/moduleuniqueness also enforced by Go tests",
+  "cases": [
+    "schema-valid",
+    "normal-capture",
+    "missing-exit-rejected",
+    "missing-truncated-rejected",
+    "missing-pid-rejected",
+    "null-exit-accepted-as-shape-not-execution-success"
+  ]
+}

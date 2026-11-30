@@ -33,8 +33,13 @@
     ],
     "completion_evidence": [
       "backend/internal/collector/linux/system.go",
+      "docs/05-testing/evidence/hostsec-wp2-2026-11-21/TASK-MATRIX.md",
       "docs/05-testing/evidence/hostsec-wp2-2026-11-21/results.json",
-      "docs/05-testing/evidence/hostsec-wp5-2026-11-21-box-lab/TASK-MATRIX.md"
+      "docs/05-testing/evidence/hostsec-wp5-2026-11-21-box-lab/TASK-MATRIX.md",
+      "docs/05-testing/evidence/hostsec-wp5-2026-11-21-box-lab/summary.json",
+      "docs/implementation/AUTHORIZED-MEMORY-PILOT-REPORT.md",
+      "docs/security/AUTHORIZED-MEMORY-PILOT-REVIEW.md",
+      "docs/security/COLLECTOR-WIRE-COMPATIBILITY-REVIEW.md"
     ],
     "layout_adr": "ADR-008"
   }

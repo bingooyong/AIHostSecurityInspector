@@ -1,0 +1,6 @@
+cwd=backend
+$ go vet ./internal/collectorcommand ./internal/orchestrator
+exit=0
+stdout:
+
+stderr:

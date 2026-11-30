@@ -1,0 +1,74 @@
+{
+  "status": "PASS",
+  "scope": "actual seven rootedfixture modules through productionwireencoder, strictcontroller and real temporaryEvidenceStore, nottargetSSHauthentication or remotehostscan",
+  "results": [
+    {
+      "gate": "race",
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/collectorcommand",
+        "./internal/orchestrator"
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "elapsed_seconds": 30.853,
+      "log": "race.log"
+    },
+    {
+      "gate": "vet",
+      "command": [
+        "go",
+        "vet",
+        "./internal/collectorcommand",
+        "./internal/orchestrator"
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "elapsed_seconds": 11.681,
+      "log": "vet.log"
+    },
+    {
+      "gate": "lint",
+      "command": [
+        "golangci-lint",
+        "run",
+        "./internal/collectorcommand/...",
+        "./internal/orchestrator/..."
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "elapsed_seconds": 6.492,
+      "reason": "firstindependentlintcollidedwithimplementationrunner; originalexit3logretained",
+      "log": "lint-retry-1.log"
+    },
+    {
+      "gate": "collector-dependencies",
+      "command": [
+        "python3",
+        "scripts/check_collector.py",
+        "--deps-only"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "elapsed_seconds": 17.752,
+      "log": "collector-dependencies.log"
+    }
+  ],
+  "prior_lint_exit": 3,
+  "prior_lint_reason": "concurrent golangci-lint lock; original lint.log retained",
+  "unchanged_boundary_sources": [
+    "backend/internal/orchestrator/ssh_capture.go",
+    "backend/internal/collector/module.go",
+    "backend/internal/collector/linux/system.go",
+    "backend/internal/transport/ssh/policy.go",
+    "backend/internal/transport/ssh/loopback.go"
+  ],
+  "verified_source_hashes": {
+    "backend/internal/collectorcommand/command.go": "1741728dba2064cbb7f923e9b43b8b46191aa695ca8b2eb31ecf03e2d5caa5c9",
+    "backend/internal/collectorcommand/command_test.go": "e308ed511002af99c765b73fbea25114d892066ea5f9a5ae1e09de94a4c40592",
+    "backend/internal/orchestrator/collector_wire_test.go": "cfa0c572375bc71bcfae70d28cf9ab6c4376fcd5a518875b5533a9d122a2ee55"
+  }
+}

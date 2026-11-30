@@ -1,0 +1,21 @@
+cwd=frontend
+$ npm run test
+exit=0
+stdout:
+
+> hostsec-frontend@0.1.0-dev test
+> vitest run
+
+
+ RUN  v4.0.8 /Users/bingooyong/Code/01Code/github.com/bingooyong/AIHostSecurityInspector/frontend
+
+ ✓ tests/client.test.ts (3 tests) 12ms
+ ✓ tests/pages.test.tsx (6 tests) 41ms
+
+ Test Files  2 passed (2)
+      Tests  9 passed (9)
+   Start at  23:41:29
+   Duration  862ms (transform 166ms, setup 175ms, collect 251ms, tests 53ms, environment 840ms, prepare 13ms)
+
+
+stderr:

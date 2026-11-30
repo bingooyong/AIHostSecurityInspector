@@ -1,0 +1,8 @@
+cwd=backend
+$ go test -race -count=1 ./internal/collectorcommand ./internal/orchestrator
+exit=0
+stdout:
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/collectorcommand	1.775s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/orchestrator	16.413s
+
+stderr:

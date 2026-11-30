@@ -1,0 +1,252 @@
+{
+  "executed_at": "2026-11-30T15:38:36.092258+00:00",
+  "scope": "current local quality gates with isolated E2E ports39080/49173 and existing api query; original default-port run blocked by unrelated Java listener; no targethostdata included; assertions preserved",
+  "status": "FAIL",
+  "evidence_dir": "docs/05-testing/evidence/authorized-memory-pilot/full-check",
+  "results": [
+    {
+      "gate": "layout-structure",
+      "command": [
+        "python3",
+        "scripts/check_layout.py",
+        "--structure-only"
+      ],
+      "cwd": ".",
+      "started_at": "2026-11-30T15:37:31.056508+00:00",
+      "elapsed_seconds": 0.926,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/05-testing/evidence/authorized-memory-pilot/full-check/layout-structure.log"
+    },
+    {
+      "gate": "format",
+      "command": [
+        "gofmt",
+        "-l",
+        "cmd",
+        "internal",
+        "tools"
+      ],
+      "cwd": "backend",
+      "started_at": "2026-11-30T15:37:31.983350+00:00",
+      "elapsed_seconds": 0.215,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/05-testing/evidence/authorized-memory-pilot/full-check/format.log"
+    },
+    {
+      "gate": "module-verify",
+      "command": [
+        "go",
+        "mod",
+        "verify"
+      ],
+      "cwd": "backend",
+      "started_at": "2026-11-30T15:37:32.198009+00:00",
+      "elapsed_seconds": 2.699,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/05-testing/evidence/authorized-memory-pilot/full-check/module-verify.log"
+    },
+    {
+      "gate": "vet",
+      "command": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "cwd": "backend",
+      "started_at": "2026-11-30T15:37:34.897616+00:00",
+      "elapsed_seconds": 1.197,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/05-testing/evidence/authorized-memory-pilot/full-check/vet.log"
+    },
+    {
+      "gate": "unit-race",
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./..."
+      ],
+      "cwd": "backend",
+      "started_at": "2026-11-30T15:37:36.095145+00:00",
+      "elapsed_seconds": 20.306,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/05-testing/evidence/authorized-memory-pilot/full-check/unit-race.log"
+    },
+    {
+      "gate": "lint",
+      "command": [
+        "golangci-lint",
+        "run",
+        "./..."
+      ],
+      "cwd": "backend",
+      "started_at": "2026-11-30T15:37:56.401788+00:00",
+      "elapsed_seconds": 16.047,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/05-testing/evidence/authorized-memory-pilot/full-check/lint.log"
+    },
+    {
+      "gate": "boundaries",
+      "command": [
+        "go",
+        "run",
+        "./tools/check-boundaries"
+      ],
+      "cwd": "backend",
+      "started_at": "2026-11-30T15:38:12.449038+00:00",
+      "elapsed_seconds": 0.378,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/05-testing/evidence/authorized-memory-pilot/full-check/boundaries.log"
+    },
+    {
+      "gate": "collector-dependencies",
+      "command": [
+        "python3",
+        "scripts/check_collector.py",
+        "--deps-only"
+      ],
+      "cwd": ".",
+      "started_at": "2026-11-30T15:38:12.827692+00:00",
+      "elapsed_seconds": 0.918,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/05-testing/evidence/authorized-memory-pilot/full-check/collector-dependencies.log"
+    },
+    {
+      "gate": "build-local",
+      "command": [
+        "go",
+        "build",
+        "-trimpath",
+        "-o",
+        "/Users/bingooyong/Code/01Code/github.com/bingooyong/AIHostSecurityInspector/build/hostsec",
+        "./cmd/hostsec"
+      ],
+      "cwd": "backend",
+      "started_at": "2026-11-30T15:38:13.746241+00:00",
+      "elapsed_seconds": 2.918,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/05-testing/evidence/authorized-memory-pilot/full-check/build-local.log"
+    },
+    {
+      "gate": "build-collector",
+      "command": [
+        "go",
+        "build",
+        "-trimpath",
+        "-o",
+        "/Users/bingooyong/Code/01Code/github.com/bingooyong/AIHostSecurityInspector/build/hostsec-collector",
+        "./cmd/hostsec-collector"
+      ],
+      "cwd": "backend",
+      "started_at": "2026-11-30T15:38:16.664479+00:00",
+      "elapsed_seconds": 0.282,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/05-testing/evidence/authorized-memory-pilot/full-check/build-collector.log"
+    },
+    {
+      "gate": "collector-process",
+      "command": [
+        "python3",
+        "scripts/check_collector.py"
+      ],
+      "cwd": ".",
+      "started_at": "2026-11-30T15:38:16.946764+00:00",
+      "elapsed_seconds": 1.282,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/05-testing/evidence/authorized-memory-pilot/full-check/collector-process.log"
+    },
+    {
+      "gate": "layout-behavior",
+      "command": [
+        "python3",
+        "scripts/check_layout.py"
+      ],
+      "cwd": ".",
+      "started_at": "2026-11-30T15:38:18.228804+00:00",
+      "elapsed_seconds": 1.221,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/05-testing/evidence/authorized-memory-pilot/full-check/layout-behavior.log"
+    },
+    {
+      "gate": "integration-schema",
+      "command": [
+        "python3",
+        "scripts/integration.py"
+      ],
+      "cwd": ".",
+      "started_at": "2026-11-30T15:38:19.450198+00:00",
+      "elapsed_seconds": 2.742,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/05-testing/evidence/authorized-memory-pilot/full-check/integration-schema.log"
+    },
+    {
+      "gate": "frontend-install",
+      "command": [
+        "npm",
+        "ci"
+      ],
+      "cwd": "frontend",
+      "started_at": "2026-11-30T15:38:22.193217+00:00",
+      "elapsed_seconds": 6.883,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/05-testing/evidence/authorized-memory-pilot/full-check/frontend-install.log"
+    },
+    {
+      "gate": "frontend-lint",
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "cwd": "frontend",
+      "started_at": "2026-11-30T15:38:29.077203+00:00",
+      "elapsed_seconds": 2.007,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/05-testing/evidence/authorized-memory-pilot/full-check/frontend-lint.log"
+    },
+    {
+      "gate": "frontend-typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "frontend",
+      "started_at": "2026-11-30T15:38:31.084185+00:00",
+      "elapsed_seconds": 1.786,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs/05-testing/evidence/authorized-memory-pilot/full-check/frontend-typecheck.log"
+    },
+    {
+      "gate": "frontend-test",
+      "command": [
+        "npm",
+        "run",
+        "test"
+      ],
+      "cwd": "frontend",
+      "started_at": "2026-11-30T15:38:32.870844+00:00",
+      "elapsed_seconds": 3.221,
+      "exit_code": 1,
+      "status": "FAIL",
+      "log": "docs/05-testing/evidence/authorized-memory-pilot/full-check/frontend-test.log"
+    }
+  ]
+}

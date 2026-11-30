@@ -38,7 +38,7 @@ go -C backend mod verify
 go -C backend run ./tools/check-boundaries
 ```
 
-当前 CLI 在离线切片上提供 `version`、`assets validate/list/snapshot/diff`、`plan --dry-run`、`intent`、`preflight`、`inspect-fixture`、`mcp stdio` 和 loopback `api`。`doctor` 明确 Collector 不可用并返回1；plan/preflight/inspect-fixture/mcp/api 始终不得把 `collector_available`/`scan_ready`/`execution_ready` 设为 true，`limits.enforced=false`。`hostsec scan` 与 `mcp serve` 仍拒绝。本地 stdio MCP 与 127.0.0.1 API 复用同一授权内核，不是企业扫描或平台身份。不为制造成功而改成0/true，也不把 fixture/本地控制台当成主机扫描。
+当前 CLI 在离线切片上提供 `version`、`assets validate/list/snapshot/diff`、`plan --dry-run`、`intent`、`preflight`、`inspect-fixture`、`mcp stdio`、离线 `report-capture` 和 loopback `api`。`doctor` 明确 Collector 不可用并返回1；plan/preflight/inspect-fixture/mcp/api 始终不得把 `collector_available`/`scan_ready`/`execution_ready` 设为 true，`limits.enforced=false`。`hostsec scan` 与 `mcp serve` 仍拒绝。本地 stdio MCP 与 127.0.0.1 API 复用同一授权内核，不是企业扫描或平台身份。不为制造成功而改成0/true，也不把 fixture/本地控制台当成主机扫描。
 
 **历史证据保护：** 当前 `scripts/verify.py` 将聚合结果写入固定的 `docs/05-testing/evidence/layout-migration/`，部分检查还会更新 `build/`。该目录已有需保留的证据时，不直接重跑覆盖旧日志；先为本次验证安排新的证据目录或在隔离副本中运行并记录环境。修改验证脚本的输出机制须有明确任务范围，不能为了本次文档修改顺带改写脚本。新结果不能覆盖原始V1、bootstrap或layout-migration历史证据。
 
@@ -146,6 +146,7 @@ Trellis的会话记录/归档脚本可能自动stage/commit，当前配置未显
 
 ## 10. 权威入口、Skills与规则维护
 
+- 单主机operator试点/离线capture：`.trellis/spec/backend/go/pilot-capture.md`与`docs/07-decisions/ADR/ADR-012.md`；试点不降低默认root/loopback边界，不能由一次授权推及其他主机/配置修改。
 - 工程目录：`docs/02-architecture/REPOSITORY-LAYOUT.md`；决策：`docs/07-decisions/ADR/ADR-008.md`。
 - Go规范：`.trellis/spec/backend/go/`；数据契约：`schemas/`；近期规划：`docs/implementation/WP1-DETAILED-PLAN.md`。
 - 安全与测试：`docs/04-security/`、`docs/05-testing/`；任务依赖和证据索引：`docs/implementation/task-dag.json`。

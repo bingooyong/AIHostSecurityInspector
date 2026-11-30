@@ -1,0 +1,33 @@
+cwd=backend
+$ go test -count=1 ./internal/orchestrator -run TestQuickCollectorWireResultsReachControllerEvidence -v
+expected_exit=1
+exit=1
+stdout:
+=== RUN   TestQuickCollectorWireResultsReachControllerEvidence
+=== RUN   TestQuickCollectorWireResultsReachControllerEvidence/host_identity
+    collector_wire_test.go:60: actual host_identity Collector output rejected or changed: received=failed original=success captured=0
+=== RUN   TestQuickCollectorWireResultsReachControllerEvidence/process_inventory
+    collector_wire_test.go:60: actual process_inventory Collector output rejected or changed: received=failed original=partial captured=0
+=== RUN   TestQuickCollectorWireResultsReachControllerEvidence/network_inventory
+    collector_wire_test.go:60: actual network_inventory Collector output rejected or changed: received=failed original=partial captured=0
+=== RUN   TestQuickCollectorWireResultsReachControllerEvidence/account_inventory
+    collector_wire_test.go:60: actual account_inventory Collector output rejected or changed: received=failed original=success captured=0
+=== RUN   TestQuickCollectorWireResultsReachControllerEvidence/service_inventory
+    collector_wire_test.go:60: actual service_inventory Collector output rejected or changed: received=failed original=success captured=0
+=== RUN   TestQuickCollectorWireResultsReachControllerEvidence/persistence_inventory
+    collector_wire_test.go:60: actual persistence_inventory Collector output rejected or changed: received=failed original=success captured=0
+=== RUN   TestQuickCollectorWireResultsReachControllerEvidence/security_config
+    collector_wire_test.go:60: actual security_config Collector output rejected or changed: received=failed original=success captured=0
+--- FAIL: TestQuickCollectorWireResultsReachControllerEvidence (0.02s)
+    --- FAIL: TestQuickCollectorWireResultsReachControllerEvidence/host_identity (0.00s)
+    --- FAIL: TestQuickCollectorWireResultsReachControllerEvidence/process_inventory (0.01s)
+    --- FAIL: TestQuickCollectorWireResultsReachControllerEvidence/network_inventory (0.00s)
+    --- FAIL: TestQuickCollectorWireResultsReachControllerEvidence/account_inventory (0.00s)
+    --- FAIL: TestQuickCollectorWireResultsReachControllerEvidence/service_inventory (0.00s)
+    --- FAIL: TestQuickCollectorWireResultsReachControllerEvidence/persistence_inventory (0.00s)
+    --- FAIL: TestQuickCollectorWireResultsReachControllerEvidence/security_config (0.00s)
+FAIL
+FAIL	github.com/bingooyong/AIHostSecurityInspector/backend/internal/orchestrator	0.463s
+FAIL
+
+stderr:

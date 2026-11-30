@@ -5,6 +5,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -186,5 +188,95 @@ func TestCancellationDuringDispatchPreservesFailure(t *testing.T) {
 	var result collector.Result
 	if code != 1 || json.Unmarshal(out.Bytes(), &result) != nil || result.Status != domain.CollectionCancelled || result.Completeness != domain.CompletenessPartial {
 		t.Fatalf("cancellation concealed: code=%d stdout=%q stderr=%q", code, &out, &diagnostics)
+	}
+}
+
+func TestEncodeWireResultPreservesModuleAndBackingSlices(t *testing.T) {
+	result := successResult(collector.Request{ModuleID: "host_identity"})
+	result.StartedAt = "2026-11-30T12:00:00Z"
+	result.EndedAt = result.StartedAt
+	result.Records = []map[string]any{{"fixture": "structured result, not source-file bytes"}}
+	result.RawRefs = []string{"etc/os-release", "proc/sys/kernel/osrelease"}
+	backing := []string{"existing_warning", "backing-canary", "second-canary"}
+	result.Warnings = backing[:1]
+	before, err := json.Marshal(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wire, err := EncodeWireResult(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	after, err := json.Marshal(result)
+	if err != nil || !bytes.Equal(before, after) || backing[1] != "backing-canary" || backing[2] != "second-canary" {
+		t.Fatalf("module result or shared warning backing array mutated: %v", err)
+	}
+	var decoded collector.Result
+	if err := json.Unmarshal(wire, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if decoded.RawRefs == nil || len(decoded.RawRefs) != 0 || !slices.Equal(decoded.Warnings, []string{"existing_warning", wireProvenance}) {
+		t.Fatalf("source hints claimed as controller evidence: refs=%v warnings=%v", decoded.RawRefs, decoded.Warnings)
+	}
+	decoded.RawRefs, decoded.Warnings = result.RawRefs, result.Warnings
+	if !reflect.DeepEqual(decoded, result) {
+		t.Fatalf("module facts changed: %+v", decoded)
+	}
+	var second collector.Result
+	if err := json.Unmarshal(wire, &second); err != nil {
+		t.Fatal(err)
+	}
+	reencoded, err := EncodeWireResult(second)
+	if err != nil || !bytes.Equal(wire, reencoded) {
+		t.Fatalf("wire provenance warning duplicated or result changed: %v", err)
+	}
+}
+
+func TestEncodeWireResultWarningBudgetAndOutputBounds(t *testing.T) {
+	for _, count := range []int{195, 196} {
+		result := successResult(collector.Request{ModuleID: "host_identity"})
+		result.Warnings = make([]string, count)
+		for i := range result.Warnings {
+			result.Warnings[i] = "module_warning"
+		}
+		wire, err := EncodeWireResult(result)
+		if count == 195 && (err != nil || len(wire) == 0) || count == 196 && (err == nil || wire != nil) {
+			t.Fatalf("wire warning budget not enforced: count=%d err=%v bytes=%d", count, err, len(wire))
+		}
+		if len(result.Warnings) != count {
+			t.Fatal("module warnings truncated")
+		}
+	}
+	result := successResult(collector.Request{ModuleID: "host_identity"})
+	result.Warnings = make([]string, maxWireWarnings)
+	for i := range result.Warnings {
+		result.Warnings[i] = "module_warning"
+	}
+	result.Warnings[0] = wireProvenance
+	if wire, err := EncodeWireResult(result); err != nil || len(wire) == 0 {
+		t.Fatalf("already-present provenance warning consumed a second slot: %v", err)
+	}
+	for name, value := range map[string]any{"oversized": strings.Repeat("x", 2<<20), "unencodable": func() {}} {
+		t.Run(name, func(t *testing.T) {
+			result := successResult(collector.Request{ModuleID: "host_identity"})
+			result.Records = []map[string]any{{"fixture": value}}
+			wire, err := EncodeWireResult(result)
+			if err == nil || wire != nil {
+				t.Fatalf("invalid encoding produced a partial wire response: err=%v bytes=%d", err, len(wire))
+			}
+		})
+	}
+}
+
+func TestRunUsesWireEncodingWithoutExportingSourceHints(t *testing.T) {
+	var out, diagnostics bytes.Buffer
+	code := run(context.Background(), validArgs(), &out, &diagnostics, "linux", "amd64", func(_ context.Context, req collector.Request) collector.Result {
+		result := successResult(req)
+		result.RawRefs = []string{"etc/os-release"}
+		return result
+	})
+	var result collector.Result
+	if code != 0 || diagnostics.Len() != 0 || json.Unmarshal(out.Bytes(), &result) != nil || result.RawRefs == nil || len(result.RawRefs) != 0 || !slices.Contains(result.Warnings, wireProvenance) {
+		t.Fatalf("standalone run bypassed wire preparation: code=%d stdout=%q stderr=%q", code, &out, &diagnostics)
 	}
 }

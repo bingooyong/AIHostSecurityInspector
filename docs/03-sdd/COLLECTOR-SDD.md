@@ -64,3 +64,9 @@ fixture 测文件格式、权限、PID 竞争、关联失败、恶意长行、�
 完整有效stdout按收到原字节落Raw（含合法空白），Normalized记控制端失败/timeout/cancelled；无效/截断数据不伪造成完整证据。执行前cfg地址/transport/user/port绑定选中授权资产；AuthRef/KnownHostsRef resolver和已认证principal尚未接入此lab路径，host_id仅请求标签，source authenticity仍unverified。
 
 父取消后不派发新模块/规则/工具/AI/报告，只用同一个5s协作context完成当前/未开始模块元数据、manifest、验证与索引；压力停止期间取消也不得逐项续期。原取消与收尾错误保留，磁盘失败/超时不称为保存完整。详见ADR-010、ssh-failure-capture code-spec及本轮执行报告，真实双架构/多主机验收不由这些合成测试替代。
+
+## 8. 真实生产者/接收端兼容修订
+
+ADR-011明确区分Linux内部RawRefs源路径提示与控制端Evidence ID。独立Collector线协议出口清空raw_evidence_refs并添加源文件原字节未保存说明，不改变模块本地数据/记录/状态；严格接收端不放宽自报证据引用。七模块实际fixture→生产wire→严格接收/证据Manifest必须作为回归，手写空refs的fake响应不足以证明兼容。完整JSON Raw只代表收到的结构化采集记录，不是源文件内容取证。
+
+真实目标巡检需要独立完成账号/主机指纹/固定Collector可用性及受控远程执行入口；当前loopback路径不会因用户给出IP就自动成为公网扫描能力，未采集不得声称巡检通过。

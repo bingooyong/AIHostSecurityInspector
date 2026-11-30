@@ -28,3 +28,6 @@
 SSH最终：full-check27门禁PASS，final-checks源hash/历史保护/端到端测试进程清理通过。spec/ADR/PRD/SDD/风险/任务证据已同步，不改变48节点交付计数或43BLOCKED。按既有Git授权提交推送可追溯本轮变更，主控不归档；下一切片资源读取/聚合限制与MCP协议缺口。
 
 推送后补充：GitHub实际提示15项前端npm依赖告警，API+lock核对已完成；告警盘点/风险R21已落盘，整改PLANNED并调整下轮优先级为FRONTEND-SUPPLY-CHAIN-PLAN。当前源码与lock未变，27门禁只按声明范围解释；远端run46439054356状态另核对。
+
+## 真实用户主机只读试点收尾
+用户明确root只读覆盖本次单主机，固定公钥/制品摘要的内存Collector7模块真实执行，原始数据仅本机私有；Go report-capture沿用证据/规则/报告，结果PARTIAL（3success4partial、8UNKNOWN1NA），14对象摘要核验。默认公网/root guard没有放开，实际loopback QA端口冲突不停止用户Java服务；隔离pinned E2E与28门禁跨运行核验真实通过，失败日志保留。见AUTHORIZED-MEMORY-PILOT-REPORT/ADR012；43仍BLOCKED，下一优先R21依赖风险及R23真实采集限制。

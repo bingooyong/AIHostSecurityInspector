@@ -1,0 +1,37 @@
+{
+  "executed_at": "2026-11-30T15:22:33.740853+00:00",
+  "scope": "local only: fake plans/keys and harmless subprocess pipes; no SSH/network/target/credential access",
+  "results": [
+    {
+      "check": "unit",
+      "command": [
+        "python3",
+        "scripts/test_collect_authorized_pilot.py"
+      ],
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "check": "compile",
+      "command": [
+        "python3",
+        "-m",
+        "py_compile",
+        "scripts/collect_authorized_pilot.py",
+        "scripts/test_collect_authorized_pilot.py"
+      ],
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "check": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": ".",
+      "exit_code": 0
+    }
+  ]
+}
