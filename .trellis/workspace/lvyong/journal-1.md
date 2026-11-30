@@ -112,3 +112,41 @@ Moved all Go sources/module/lint into backend; preserved CLI behavior. Systemati
 - 工作25428b2/会话ac6d307已推送；ac6d307的GitHub run46439054356实际27项PASS（Ubuntu24.04），与本地门禁分开记录。
 - GitHub15项前端dev依赖告警已只读核实，含1critical/3high；锁文件未升级。minimatch匹配嵌套9.0.9而非根3.1.5，原始告警与路径/版本匹配证据保留。
 - 下一优先切片改为FRONTEND-SUPPLY-CHAIN-PLAN（修复/门禁扩展PLANNED），随后资源硬预算/MCP缺口；主控in_progress、43BLOCKED。
+
+
+## Session 4: Authorized read-only memory Collector pilot
+<!-- trellis-session: v=2 fp=5bf726fe8be3d49b -->
+
+**Date**: 2026-11-30
+**Task**: Authorized read-only memory Collector pilot
+**Package**: backend
+**Branch**: `main`
+
+### Summary
+
+Completed one explicitly authorized root quick pilot through fixed RAM Collector; raw host data remains private and ignored. Shared wire and offline capture fixes independently reviewed.
+
+### Main Changes
+
+- Fixed seven-module Collector wire provenance compatibility and added strict offline report-capture.
+- Recorded anonymized pilot acceptance; master remains in progress and MVP acceptance remains partial.
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `eb9d862` | feat(hostsec): add authorized memory collector pilot and offline reports |
+
+### Testing
+
+- [OK] 28 distinct quality gates passed across aggregate and documented retries; isolated pinned E2E 2 passed. Original failures retained.
+- [OK] Actual capture: 7 modules returned, 3 success and 4 partial; 14 manifest objects verified; 8 UNKNOWN and 1 NOT_APPLICABLE.
+- [OK] Staged source/docs whitespace check passed excluding four unchanged raw patch/log records; full staged warnings disclosed in execution report.
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- Address R21 frontend dependency advisories, then R23 collector completeness; do not expand real host scope or remediate without authorization.
