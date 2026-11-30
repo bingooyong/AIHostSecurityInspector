@@ -12,3 +12,17 @@
 本轮用户追加：系统更新AGENTS.md作为工程治理入口，保留Trellis托管块字节；规范位置为.trellis/spec/backend/go，实际配置backend包/go层，目录与AGENTS/spec加入验证。
 
 本轮收尾：目录迁移/AGENTS/spec更新和WP1细化已完成，16门禁PASS+独立审查；见REPOSITORY-LAYOUT-REPORT。03/42完整任务仍PARTIAL，后续04为下一切片。
+
+## 2026-11-30续做
+同步main=7d10ffc后执行CONTINUATION-2026-11-30：独立Collector窄入口/依赖树、MCP有界单JSON输入，保留当前产品和实验室权限边界。
+
+2026-11-30集成补充：独立Collector/MCP切片完成代码与独立check；旧MCP overlay回归预期exit1、危险HTTP import门禁预期exit1。首次聚合vet下载超时保留，retry-1继续验证；不得将总MVP标完成。后续事实与门禁以CONTINUATION-2026-11-30-REPORT及其证据为准，替代上文“下一切片04”的历史指引。
+
+2026-11-30验收：retry-2在Node24.14.0下27门禁PASS（含2条loopback E2E），旧下载/浏览器超时保留。CI固定对应Node与官方action SHA，仅配置静态验证，远端NOT_RUN。独立审查与最终记录见CONTINUATION报告；总DAG状态保持36/11/1，后续切片优先资源/SSH取消证据/MCP契约缺口，43保持BLOCKED。
+
+## 当前切片：SSH失败证据
+用户继续后依SSH-FAILURE-CAPTURE-PLAN实现配置总超时、结果/错误双通道、严格Collector响应与有界取消证据收尾。仅本地合成服务/fixture，无真实主机/系统账号操作；43保持BLOCKED。
+
+2026-11-30 SSH集成审查：独立check复现压力分支预算续期及缺raw被Verify错误提升/篡改覆盖；必要扩展16在manifest按证据聚合，原domain约束保持。实施retry-4/独立review retry-2三个包race/vet/lint绿，完整27门禁运行中；报告/最终hash为当前验收来源。
+
+SSH最终：full-check27门禁PASS，final-checks源hash/历史保护/端到端测试进程清理通过。spec/ADR/PRD/SDD/风险/任务证据已同步，不改变48节点交付计数或43BLOCKED。按既有Git授权提交推送可追溯本轮变更，主控不归档；下一切片资源读取/聚合限制与MCP协议缺口。

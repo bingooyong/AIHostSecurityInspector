@@ -16,3 +16,11 @@
 | R12 | 版本化YAML/SQLite供应链变化 | 固定依赖/漏洞/SBOM；无需求不加驱动 | 本轮/15/42 |
 | R13 | 原未跟踪用户文件混入提交 | 保留源字节，显式pathspec，只报告不自动提交用户来源 | 本轮持续 |
 | R14 | Go1.27.3标准库GO-2026-6859（net/http MaxBytesReader竞态，1.27.4修复） | 本地 loopback API 引入 `net/http` 后按本台账升级到 Go 1.27.4 并重扫；stdio MCP 仍不使用 net/http | MITIGATED/本轮重扫；25/30/33/42 |
+| R15 | Collector输出2MiB/context限时并非堆/IO硬限制；既有ReadDir(0)/单文件MaxBytes仍有聚合资源风险 | 读取/枚举/聚合预算、压力停止及特殊文件超时实测；保持deep/IR拒绝与limits.enforced=false | OPEN；36/37/43；2026-11-30独立审查RR-01 |
+| R16 | SSH超时/取消非零退出丢弃stdout，部分证据不能留存 | RunCaptured新增有界输出/错误双通道、严格结果/原字节分离与共享取消收尾；旧Run保持兼容。部分/无效输出无raw，IO不可抢占仍限制 | MITIGATED（本地当前契约）；14/15/16/36；本地27门禁与独立三包测试通过，真实主机NOT_RUN |
+| R17 | MCP任意阻塞io.Reader不能仅靠context中断 | 流所有者close/期限控制；禁止泄漏goroutine伪取消 | OPEN；30/37；2026-11-30独立审查RR-03 |
+| R18 | golang.org/x/crypto@v0.58.0模块公告GO-2026-5932（OpenPGP维护/设计风险） | govulncheck2026-11-30显示0可达、0导入包命中，1模块公告；当前仅受控SSH路径不使用OpenPGP，不自动升级依赖 | OPEN/不可达说明；14/42；continuation supplemental/vulnerability.log |
+| R19 | 当前CI未显式固定Node版本，前端工具链可能随runner镜像漂移 | 本轮用已有Node24.14.0验证并增加frontend/.nvmrc与固定SHA的setup-node配置；远端须独立运行，不能凭本地通过宣称CI通过 | MITIGATED（配置）/远端NOT_RUN；42；Node26兼容诊断见continuation证据 |
+| R20 | Verify逐对象提升导致缺raw元数据不可读，篡改失败被后续有效对象覆盖 | 按Evidence汇总后更新，缺raw保持unverified，任一对象失败优先；重复Verify/重开GetMetadata/norm篡改回归 | MITIGATED（本地当前契约）；16；SSH独立审查SC-03 |
+
+2026-11-30续做关闭的窄缺陷：Collector完整CLI链接/原始强制命令面→独立窄入口与三目标依赖门禁；MCP无界行/尾随JSON→有界分片及严格EOF；详见ADR-009及CONTINUATION-2026-11-30-REVIEW。关闭这些缺陷不改变R02/R06与MVP总验收状态。

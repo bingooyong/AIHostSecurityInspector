@@ -1,0 +1,47 @@
+[
+  {
+    "check": "race",
+    "command": [
+      "go",
+      "test",
+      "-race",
+      "-count=1",
+      "./internal/transport/ssh",
+      "./internal/orchestrator"
+    ],
+    "cwd": "backend",
+    "exit_code": 0
+  },
+  {
+    "check": "vet",
+    "command": [
+      "go",
+      "vet",
+      "./internal/transport/ssh",
+      "./internal/orchestrator"
+    ],
+    "cwd": "backend",
+    "exit_code": 0
+  },
+  {
+    "check": "lint",
+    "command": [
+      "golangci-lint",
+      "run",
+      "./internal/transport/ssh/...",
+      "./internal/orchestrator/..."
+    ],
+    "cwd": "backend",
+    "exit_code": 0
+  },
+  {
+    "check": "diff",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "cwd": ".",
+    "exit_code": 0
+  }
+]

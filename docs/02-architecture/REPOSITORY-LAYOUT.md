@@ -4,7 +4,7 @@
 
 ## 仓库、module 与程序边界
 
-仓库根负责跨工程协作：Trellis、文档、跨语言契约、版本化策略/规则、示例、集成、部署描述和构建调度。`backend/` 是 Go module 根，包含独立构建/部署的 CLI、Collector、Runner、MCP 与 API 入口；共用内部领域/应用服务，避免多个入口复制授权与检测逻辑。`frontend/` 为未来 React + TypeScript 独立工程。`integrations/` 为后续可分发 Skills、Agent 使用说明与 MCP 客户端模板；运行时检测逻辑留在 Go 内核。
+仓库根负责跨工程协作：Trellis、文档、跨语言契约、版本化策略/规则、示例、集成、部署描述和构建调度。`backend/` 是 Go module 根，包含独立构建/部署的 CLI、Collector、Runner、MCP 与 API 入口；共用内部领域/应用服务，避免多个入口复制授权与检测逻辑。`frontend/` 为PARTIAL本地React + TypeScript独立工程。`integrations/` 为后续可分发 Skills、Agent 使用说明与 MCP 客户端模板；运行时检测逻辑留在 Go 内核。
 
 Go 源码不能直接落在仓库根、根级 cmd/internal/pkg 或 root scripts 下。当前单 module 不引入 go.work，也不为目录隔离增加多套 go.mod/replace 或 GO111MODULE 开关。多可执行程序不要求多 module；未来独立发布/公开SDK/相互冲突依赖且有明确需求时另立 ADR 拆分。
 
@@ -19,7 +19,7 @@ AIHostSecurityInspector/
 │   ├── .golangci.yml
 │   ├── cmd/
 │   │   ├── hostsec/              # 当前 CLI，薄 main
-│   │   ├── hostsec-collector/    # future：Linux 固定只读采集入口
+│   │   ├── hostsec-collector/    # 当前独立固定采集入口，运行验收范围见DAG
 │   │   ├── hostsec-agent/        # future：若另立需求才引入常驻主机 Agent
 │   │   ├── hostsec-api/          # future：Web API
 │   │   ├── hostsec-mcp/          # future：MCP Server
@@ -50,7 +50,7 @@ AIHostSecurityInspector/
 ## 依赖方向与部署约束
 
 - 每个 cmd 只装配实际需要的用例；CLI/MCP/API 复用授权、计划、编排、证据、规则与报告服务，不直接绕过访问 Collector。
-- 特权 Collector 只依赖采集/受限工具和必要数据契约；禁止 import analyzer、模型/HTTP Provider、API/MCP、SQLite/平台存储与任意 Shell。同 module 不等于必须链接所有包；进入 Collector 任务时用 `go list -deps ./cmd/hostsec-collector` 建立并校验传递依赖 allowlist。
+- 特权 Collector 只依赖采集/受限工具和必要数据契约；禁止 import analyzer、模型/HTTP Provider、API/MCP、SQLite/平台存储与任意 Shell。同 module 不等于必须链接所有包；进入 Collector 任务时用 `go list -deps ./cmd/hostsec-collector` 建立并校验传递依赖 allowlist；当前scripts/check_collector.py已检查本机及Linux amd64/arm64，详细合同见.trellis/spec/backend/go/entrypoint-boundaries.md。
 - Linux 平台文件/构建约束只留在 collector/transport 实现，domain/policy 不依赖 Linux syscall。Collector 不反向 import CLI，前端通过版本化 API/Schema 使用能力。
 - 前端有独立 package.json、锁文件、lint/typecheck/test/build；本地控制台已接入 `make check`。这不是企业部署、平台登录或 Playwright 生产验收。`check-boundaries` 仅允许 `internal/api` 直接导入 `net/http`，仍禁止全局 `net`/`os/exec`/`ssh`。
 - schemas 是机器契约来源；Go struct 与前端类型若生成应校验同步，不能再手写第二份无验证 Schema。样例/部署资源属于仓库根资源，运行时必须显式传入路径或受控打包，不能依赖进程 cwd 猜仓库位置。

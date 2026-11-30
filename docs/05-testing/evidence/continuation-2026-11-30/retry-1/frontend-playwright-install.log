@@ -1,0 +1,7 @@
+cwd=frontend
+$ npx playwright install chromium
+exit=124
+stdout:
+
+stderr:
+Command '['npx', 'playwright', 'install', 'chromium']' timed out after 420 seconds

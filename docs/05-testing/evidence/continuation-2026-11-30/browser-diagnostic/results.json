@@ -1,0 +1,17 @@
+{
+  "scope": "same installed Playwright ZIP extractor, harmless small local ZIP, no downloads or browser invocation",
+  "results": [
+    {
+      "node": "/Users/bingooyong/.hermes/node/bin/node",
+      "exit_code": 0,
+      "stdout": "extracted\n",
+      "stderr": ""
+    },
+    {
+      "node": "/Users/bingooyong/.nvm/versions/node/v24.14.0/bin/node",
+      "exit_code": 0,
+      "stdout": "extracted\n",
+      "stderr": ""
+    }
+  ]
+}

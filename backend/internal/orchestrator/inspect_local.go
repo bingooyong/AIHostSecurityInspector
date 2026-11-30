@@ -2,8 +2,8 @@ package orchestrator
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
+	"slices"
 	"time"
 
 	"github.com/bingooyong/AIHostSecurityInspector/backend/internal/adapter"
@@ -25,6 +25,19 @@ import (
 // loopback-only SSH transport with a strict known_hosts policy.
 // Product flags stay false: this is a lab path, not enterprise scan readiness.
 func InspectLocal(ctx context.Context, req Request) (Result, error) {
+	return inspectLocal(ctx, req, collectLocalModule)
+}
+
+type localModuleCollector func(context.Context, Request, collector.Request) (collector.Result, []byte)
+
+func collectLocalModule(ctx context.Context, req Request, creq collector.Request) (collector.Result, []byte) {
+	if req.SSH != nil {
+		return collectOverSSHResult(ctx, *req.SSH, req.Now, creq, ssh.RunCaptured)
+	}
+	return linux.CollectModule(ctx, req.Root, true, req.Now, creq), nil
+}
+
+func inspectLocal(ctx context.Context, req Request, collect localModuleCollector) (Result, error) {
 	out := Result{
 		ScanID: req.ScanID, HostID: req.HostID, Profile: req.Profile,
 		CollectorAvailable: false, ScanReady: false, ExecutionReady: false,
@@ -71,10 +84,13 @@ func InspectLocal(ctx context.Context, req Request) (Result, error) {
 		return out, &domain.Error{Code: domain.CodeInvalidCanonical, Message: "deep and incident-response still require a verified approval and are refused here"}
 	}
 	if req.SSH != nil {
+		if host.Connection.Transport != "ssh" || host.Connection.User != req.SSH.Policy.User || host.Connection.Port != req.SSH.Policy.Port || !slices.Contains(host.Addresses, req.SSH.Address) {
+			return out, &domain.Error{Code: domain.CodeInvalidCanonical, Message: "SSH endpoint does not match the authorized asset"}
+		}
 		if err := req.SSH.Validate(); err != nil {
 			return out, err
 		}
-		out.Limitations = append(out.Limitations, "SSH transport used with strict known_hosts on loopback")
+		out.Limitations = append(out.Limitations, "SSH transport used with strict known_hosts on loopback", "SSH peer output is untrusted; source authenticity is unverified; host_id is a request label, not identity attestation")
 	} else {
 		out.Limitations = append(out.Limitations, "SSH transport was not used; collection was local filesystem")
 	}
@@ -91,7 +107,29 @@ func InspectLocal(ctx context.Context, req Request) (Result, error) {
 	for i, module := range prof.Modules {
 		if err := beforeModule(ctx, req.Pressure, prof.Limits.StopOnResourcePressure); err != nil {
 			if errors.Is(err, ErrResourcePressure) || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
-				out.Modules = append(out.Modules, skippedModules(prof.Modules[i:], req, err)...)
+				pending := skippedModules(prof.Modules[i:], req, err)
+				out.Modules = append(out.Modules, pending...)
+				if ctx.Err() != nil {
+					return finalizeCancelled(ctx, store, req, out, pending)
+				}
+				cleanup, cancelCleanup := context.WithTimeout(context.WithoutCancel(ctx), localCleanupTimeout)
+				for j, skipped := range pending {
+					if ctx.Err() != nil {
+						finalized, finishErr := finishCancelled(ctx, cleanup, store, req, out, pending[j:])
+						cancelCleanup()
+						return finalized, finishErr
+					}
+					if saveErr := persistLocalModuleWithContext(cleanup, store, req, skipped, nil); saveErr != nil {
+						cancelCleanup()
+						return failOpen(out, errors.Join(ctx.Err(), saveErr))
+					}
+					if ctx.Err() != nil {
+						finalized, finishErr := finishCancelled(ctx, cleanup, store, req, out, pending[j+1:])
+						cancelCleanup()
+						return finalized, finishErr
+					}
+				}
+				cancelCleanup()
 				break
 			}
 			out.JobStatus = domain.JobFailed
@@ -102,29 +140,57 @@ func InspectLocal(ctx context.Context, req Request) (Result, error) {
 			ModuleID: module, Profile: req.Profile, PolicyVersion: policy.PolicyVersion,
 			Limits: collector.Limits{Timeout: moduleTimeout, MaxRecords: 4096, MaxBytes: 1 << 20},
 		}
-		var result collector.Result
-		if req.SSH != nil {
-			result = collectOverSSH(ctx, *req.SSH, req.Now, creq)
-		} else {
-			result = linux.CollectModule(ctx, req.Root, true, req.Now, creq)
+		moduleCtx, cancelModule := context.WithTimeout(ctx, moduleTimeout)
+		result, raw := collect(moduleCtx, req, creq)
+		if moduleCtx.Err() != nil {
+			result = markTransportFailure(result, moduleCtx.Err())
+		}
+		cancelModule()
+		cleanup, cancelCleanup := context.WithTimeout(context.WithoutCancel(ctx), localCleanupTimeout)
+		if ctx.Err() != nil {
+			result = markTransportFailure(result, ctx.Err())
 		}
 		out.Modules = append(out.Modules, result)
-		if err := putResult(ctx, store, req, result); err != nil {
+		if err := persistLocalModuleWithContext(cleanup, store, req, result, raw); err != nil {
+			cancelCleanup()
 			out.JobStatus = domain.JobFailed
-			return failOpen(out, err)
+			return failOpen(out, errors.Join(ctx.Err(), err))
 		}
+		if ctx.Err() != nil {
+			pending := skippedModules(prof.Modules[i+1:], req, ctx.Err())
+			out.Modules = append(out.Modules, pending...)
+			finalized, finishErr := finishCancelled(ctx, cleanup, store, req, out, pending)
+			cancelCleanup()
+			return finalized, finishErr
+		}
+		cancelCleanup()
+	}
+	if ctx.Err() != nil {
+		return finalizeCancelled(ctx, store, req, out, nil)
 	}
 	if _, err := store.BuildManifest(ctx, req.ScanID, policy.PolicyVersion); err != nil {
+		if ctx.Err() != nil {
+			return finalizeCancelled(ctx, store, req, out, nil)
+		}
 		return failOpen(out, err)
 	}
 	reportVerify, err := store.Verify(ctx, req.ScanID)
 	if err != nil {
+		if ctx.Err() != nil {
+			return finalizeCancelled(ctx, store, req, out, nil)
+		}
 		return failOpen(out, err)
 	}
 	out.Integrity = reportVerify
 	items, err := store.List(ctx, req.ScanID)
 	if err != nil {
+		if ctx.Err() != nil {
+			return finalizeCancelled(ctx, store, req, out, nil)
+		}
 		return failOpen(out, err)
+	}
+	if ctx.Err() != nil {
+		return finalizeCancelled(ctx, store, req, out, nil)
 	}
 	bundle, err := rules.Load(rules.DefaultBundle)
 	if err != nil {
@@ -161,53 +227,14 @@ func InspectLocal(ctx context.Context, req Request) (Result, error) {
 	return out, nil
 }
 
-func collectOverSSH(ctx context.Context, cfg ssh.DialConfig, now func() time.Time, req collector.Request) collector.Result {
-	started := time.Now().UTC()
-	if now != nil {
-		started = now().UTC()
-	}
-	failed := collector.Result{
-		ModuleID: req.ModuleID, Version: collector.Version, StartedAt: started.Format(domain.TimeLayout),
-		Status: domain.CollectionFailed, Completeness: domain.CompletenessUnavailable,
-		Records: []map[string]any{}, RawRefs: []string{}, Warnings: []string{"ssh_collect_failed"},
-		ErrorCode: "SSH_COLLECT_FAILED",
-	}
-	args, err := ssh.BuildCollectorArgs(req.ModuleID, req.ScanID, req.AttemptID, req.HostID, req.Profile, req.PolicyVersion)
-	if err != nil {
-		return failed
-	}
-	cfg.Policy.AllowedBinary = ssh.CollectorBinary
-	cfg.Policy.AllowedArgs = args
-	raw, err := ssh.Run(ctx, cfg)
-	if err != nil {
-		if ctx.Err() != nil {
-			failed.Status = statusForContext(ctx.Err())
-			failed.ErrorCode = "MODULE_" + failed.Status
-			failed.Warnings = []string{"ssh_collect_cancelled_or_timed_out"}
-			return failed
-		}
-		failed.Warnings = append(failed.Warnings, "ssh_transport_error")
-		return failed
-	}
-	var result collector.Result
-	if err := json.Unmarshal(raw, &result); err != nil {
-		failed.Warnings = append(failed.Warnings, "ssh_collect_output_invalid")
-		return failed
-	}
-	if result.ModuleID == "" {
-		result.ModuleID = req.ModuleID
-	}
-	return result
-}
-
 func statusForContext(err error) string {
 	if err == nil {
 		return domain.CollectionFailed
 	}
-	if err == context.Canceled {
+	if errors.Is(err, context.Canceled) {
 		return domain.CollectionCancelled
 	}
-	if err == context.DeadlineExceeded {
+	if errors.Is(err, context.DeadlineExceeded) {
 		return domain.CollectionTimeout
 	}
 	return domain.CollectionFailed
@@ -270,7 +297,7 @@ func rejectPassOnFailedCollection(results []domain.RuleResult, modules []collect
 
 func failOpen(out Result, err error) (Result, error) {
 	if out.JobStatus == domain.JobCreated || out.JobStatus == "" {
-		if err == context.Canceled {
+		if errors.Is(err, context.Canceled) {
 			out.JobStatus = domain.JobCancelled
 		} else {
 			out.JobStatus = domain.JobFailed

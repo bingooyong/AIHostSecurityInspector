@@ -1,0 +1,13 @@
+cwd=backend
+mutation=appended isolated review regression with Go overlay; actual workspace source not changed
+$ go test -count=1 -overlay /var/folders/sh/9mz02c2x52gcpgcyy3rrt6440000gn/T/hostsec-review-pressure-u9kokeam/overlay.json ./internal/orchestrator -run TestReviewPressureCancellationMustNotRenewCleanupDeadline -v
+exit=1
+stdout:
+=== RUN   TestReviewPressureCancellationMustNotRenewCleanupDeadline
+    ssh_capture_test.go:365: pressure cancellation renewed cleanup budgets: elapsed=6.866502125s now_calls=16 err=context canceled
+--- FAIL: TestReviewPressureCancellationMustNotRenewCleanupDeadline (6.87s)
+FAIL
+FAIL	github.com/bingooyong/AIHostSecurityInspector/backend/internal/orchestrator	7.509s
+FAIL
+
+stderr:

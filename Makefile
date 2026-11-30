@@ -7,10 +7,14 @@ HOSTSEC_PKG := github.com/bingooyong/AIHostSecurityInspector/backend/internal/cl
 GO_LDFLAGS := -buildid= -X $(HOSTSEC_PKG).Version=$(VERSION)
 HOSTSEC_EVIDENCE_DIR ?= docs/05-testing/evidence/ci-local
 export PATH := $(BUILD_DIR)/tools:$(PATH)
-.PHONY: tools build test vet lint schema boundaries baseline layout integration check release sbom vuln frontend-lint frontend-test frontend-build
+.PHONY: tools build build-collector test vet lint schema boundaries baseline layout integration check release sbom vuln frontend-lint frontend-test frontend-build
 build:
 	mkdir -p "$(BUILD_DIR)"
 	$(GO) -C "$(BACKEND)" build -trimpath -ldflags "$(GO_LDFLAGS)" -o "$(BUILD_DIR)/hostsec" ./cmd/hostsec
+
+build-collector:
+	mkdir -p "$(BUILD_DIR)"
+	$(GO) -C "$(BACKEND)" build -trimpath -o "$(BUILD_DIR)/hostsec-collector" ./cmd/hostsec-collector
 
 test:
 	$(GO) -C "$(BACKEND)" test -race -count=1 ./...
@@ -26,6 +30,7 @@ schema: build
 
 boundaries:
 	$(GO) -C "$(BACKEND)" run ./tools/check-boundaries
+	python3 "$(REPO_ROOT)/scripts/check_collector.py" --deps-only
 
 baseline:
 	python3 "$(REPO_ROOT)/scripts/validate_baseline.py"

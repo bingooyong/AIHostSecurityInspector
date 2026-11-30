@@ -1,0 +1,12 @@
+cwd=frontend
+$ npx playwright install chromium
+runtime=Node26.8.1
+exit=1 (after owned installer cancellation)
+stderr:
+Failed to install browsers
+Error: Failed to download Chromium141.0.7390.37 (playwright build v1194), caused by
+TypeError [ERR_INVALID_ARG_VALUE]: The property options.recursive is no longer supported. Received true
+ at Object.rmdir (node:internal/fs/promises:1584:11)
+ at downloadBrowserWithProgressBar (playwright-core/lib/server/registry/browserFetcher.js:66:42)
+
+This cleanup error occurred after cancellation. It is evidence of a Node26/installed Playwright incompatibility, not proof that this was the original archive extraction stall cause.

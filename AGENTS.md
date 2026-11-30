@@ -16,6 +16,7 @@ USE CODEX NATIVE SUBAGENTS FOR INDEPENDENT PARALLEL SUBTASKS WHEN THAT IMPROVES 
 | 命令 | 用途与副作用 |
 | --- | --- |
 | `make build` | 构建本地 `build/hostsec`，不连接主机 |
+| `make build-collector` | 构建独立固定Collector；help/version可本机执行，合法collect会读取本机Linux，须匹配授权环境 |
 | `make test` | `backend/` 中执行 race 测试，禁用测试缓存 |
 | `make vet` / `make lint` | Go 静态检查；lint 需要已安装验证工具 |
 | `make boundaries` | Go AST 执行/导入安全边界检查 |
@@ -78,7 +79,7 @@ Go任务使用已安装的 `golang-how-to` 路由相关技能；目录变化参�
 
 - 遵循Go官方惯例：薄main、职责明确的小写package、测试同目录、窄接口由使用方定义、显式错误与context取消。通过构造函数手动装配；没有实际需求不增加DI框架、无消费者pkg或utils/common层。
 - CLI/MCP/API只做请求转换、真实身份恢复和展示，调用共用资产/授权/计划/执行服务；不能绕过授权直接操作主机。
-- Collector独立binary只能依赖必要采集/数据契约，不导入Analyzer/模型Provider、数据库或平台服务。`internal`只约束导入可见性，不是权限隔离；Collector任务实现时必须用传递依赖门禁验证，不能只检查直接imports。
+- Collector独立binary只能依赖必要采集/数据契约，不导入Analyzer/模型Provider、数据库或平台服务。`internal`只约束导入可见性，不是权限隔离；Collector传递依赖由scripts/check_collector.py检查本机与Linux amd64/arm64；命令/SSH/退出码见.trellis/spec/backend/go/entrypoint-boundaries.md，不能只检查直接imports。
 - 新依赖须有明确已授权任务需求，固定版本、更新checksum/许可/SBOM并运行相关检查；不因设计图或未来接口先安装数据库、SSH、模型/MCP SDK。没有规模证据不引入Kafka/Kubernetes/复杂微服务。
 - 前端通过批准的API/Schema消费结果，不复制Go规则或授权判断；前端落地时有独立锁文件与lint/typecheck/test/build，Trellis再登记真实frontend包。
 - 代码风格沿用现有实现：使用gofmt、显式错误传播和context，避免吞错、空实现、硬编码成功及无消费者抽象。不通过删除/弱化断言、跳过失败用例、关闭类型/鉴权/安全检查制造通过。
@@ -88,7 +89,7 @@ Go任务使用已安装的 `golang-how-to` 路由相关技能；目录变化参�
 - 默认READ_ONLY。只对明确登记、授权且Profile允许的host_id工作；host_id不是IP地址。组中出现越权目标时整体拒绝，执行前再次核对资产/策略/主机身份和审批，不能按失败目标猜测其他IP。
 - 开发与测试不连接生产或未授权地址，不探测网段，不运行真实恶意样本。使用测试VM/容器/无害fixture；样例地址不是真实授权。
 - 禁止向CLI/Skill/MCP/API/规则DSL暴露任意Shell、SSH exec、SQL/VQL或外部工具任意参数。开发终端可执行本任务需要的构建/测试命令，这不意味着产品获得通用执行权限。
-- SSH严格验证known_hosts/Host Key，固定受控Collector入口及参数；禁止关闭校验、接受任意sudo、root直连、资产文件内联密码/私钥。
+- SSH严格验证known_hosts/Host Key，固定受控Collector入口及参数；总timeout/输出与错误双通道、原字节和取消收尾约束见.trellis/spec/backend/go/ssh-failure-capture.md，禁止关闭校验、接受任意sudo、root直连、资产文件内联密码/私钥。
 - deep与incident-response执行必须验证有效审批，绑定计划摘要、主机/Profile/路径/预算、执行者/审批者、有效期/nonce/窗口；非空approval-id或两个不同的自报用户名不构成有效审批。规划可以无审批，规划不等于执行许可。
 - 不自动杀进程、删除/隔离文件、安装卸载、修改账号/配置/服务/网络/防火墙。处置能力若未来提出，单独模块、权限和人工审批，不能复用扫描权限。
 - 只读不是零副作用承诺：受控证据/工具日志输出、登录审计与atime需披露；工具必须逐版本审查危险参数和写入范围。文件扫描强制路径白名单/挂载与symlink防逃逸、文件/大小/IO/时间/并发/压力预算，不能只把限额写进plan就称已执行。
@@ -107,7 +108,7 @@ Go任务使用已安装的 `golang-how-to` 路由相关技能；目录变化参�
 - 修改前阅读真实实现、调用方、Schema、测试和适用设计，不能仅按文件名、注释或开发者自述判断行为。说明需求明确要求、技术必要修改和自主优化；只实施已授权范围，不搭车重构、删功能、换框架或引入未来模块。
 - 无法从仓库确认的信息标记UNKNOWN/待确认；不影响安全和契约的可逆细节可明确假设后继续。会改变业务结果、兼容性或授权边界的歧义先澄清，不用猜测推进真实主机操作。
 - CLI flags/退出码/stdout与stderr、JSON/YAML字段、Schema、MCP/API、事件与持久化结构均属兼容契约。修改前检索全部适用调用方；字段类型、语义、必填性或默认值变化须有版本/兼容方案及正反例，不能静默忽略旧输入或放宽严格解析。
-- 当前离线切片无数据库。后续存储任务遵循STORAGE-SDD与数据库规范，迁移需考虑备份、兼容、幂等、回滚或可验证恢复、事务/并发/锁/索引与数据丢失风险。SQL参数化；测试使用明确隔离的测试库，不触碰生产数据，不改fixture掩盖业务缺陷。
+- 离线资产/计划不打开数据库；当前fixture巡检/本地应用已有SQLite。存储任务遵循STORAGE-SDD与数据库规范，迁移需考虑备份、兼容、幂等、回滚或可验证恢复、事务/并发/锁/索引与数据丢失风险。SQL参数化；测试使用明确隔离的测试库，不触碰生产数据，不改fixture掩盖业务缺陷。
 - 输入与输出必须有边界：敏感信息不写代码、日志、报告、样例或提交；错误信息不得泄露主机凭证和连接串。未来API/前端加入时由服务端校验身份与权限，按适用场景验证越权、注入、XSS/CSRF/SSRF和文件上传，不能依赖前端隐藏按钮。
 - 依赖先查已有能力，新增/升级须评估必要性、来源、许可证、维护状态与已知漏洞，锁定版本并校验checksum；不得私自升级核心工具链或关闭供应链门禁。离线情报缺失/过期须明示，不把未查出漏洞表述为无风险。
 - 前端实施时复用设计系统，覆盖加载、空、错误、权限、表单校验、重复提交及请求失败状态；界面状态不替代服务端鉴权和幂等。当前不为规划中的前端编造命令或测试结果。

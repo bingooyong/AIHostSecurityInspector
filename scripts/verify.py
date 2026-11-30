@@ -23,7 +23,10 @@ commands = [
     ("unit-race", ["go", "test", "-race", "-count=1", "./..."], backend),
     ("lint", ["golangci-lint", "run", "./..."], backend),
     ("boundaries", ["go", "run", "./tools/check-boundaries"], backend),
+    ("collector-dependencies", ["python3", "scripts/check_collector.py", "--deps-only"], root),
     ("build-local", ["go", "build", "-trimpath", "-o", str(root / "build/hostsec"), "./cmd/hostsec"], backend),
+    ("build-collector", ["go", "build", "-trimpath", "-o", str(root / "build/hostsec-collector"), "./cmd/hostsec-collector"], backend),
+    ("collector-process", ["python3", "scripts/check_collector.py"], root),
     ("layout-behavior", ["python3", "scripts/check_layout.py"], root),
     ("integration-schema", ["python3", "scripts/integration.py"], root),
     ("frontend-install", ["npm", "ci"], root / "frontend"),
@@ -37,6 +40,7 @@ commands = [
     ("baseline", ["python3", "scripts/validate_baseline.py"], root),
     ("vulnerability", ["govulncheck", "-show", "verbose", "./..."], backend),
     ("sbom", ["cyclonedx-gomod", "mod", "-json", "-output", str(root / "build/sbom.cdx.json")], backend),
+    ("release-contracts", ["python3", "scripts/test_build_release.py"], root),
     ("cross-build", ["python3", "scripts/build_release.py"], root),
     ("whitespace", ["git", "diff", "--check"], root),
 ]

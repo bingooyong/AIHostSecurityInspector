@@ -1,0 +1,78 @@
+cwd=.
+HOSTSEC_BUILD_DIR=build/continuation-release
+$ python3 scripts/build_release.py
+exit=0
+stdout:
+{
+  "schema_version": "build-manifest-v1",
+  "binary_name": "hostsec",
+  "version": "0.1.0-dev",
+  "source_commit": "7d10ffc960ba7fc8f75b4ada9231067e91551616",
+  "source_tree_hash": "4fd946c7ae5a0790f768502bbbd51c8ec8af5a4660d7b7218c42f3628f42367a",
+  "dirty": true,
+  "workspace_dirty": true,
+  "go_version": "go1.27.4",
+  "cgo": false,
+  "cgo_enabled": false,
+  "build_flags": [
+    "-trimpath",
+    "-ldflags",
+    "-buildid= -X github.com/bingooyong/AIHostSecurityInspector/backend/internal/cli.Version=0.1.0-dev"
+  ],
+  "ldflags": "-buildid= -X github.com/bingooyong/AIHostSecurityInspector/backend/internal/cli.Version=0.1.0-dev",
+  "reproducible_linux_amd64_sha256": "444e272542ff543c12fb22f6bccdf7557299593922522da96c209ec5a4ea9cd5",
+  "artifacts": [
+    {
+      "binary_name": "hostsec",
+      "goos": "linux",
+      "goarch": "amd64",
+      "bytes": 22811838,
+      "sha256": "444e272542ff543c12fb22f6bccdf7557299593922522da96c209ec5a4ea9cd5",
+      "path": "build/continuation-release/hostsec-linux-amd64",
+      "validation": "CROSS_BUILD_ONLY",
+      "validation_level": "CROSS_BUILD_ONLY",
+      "runtime_version_check": "CROSS_BUILD_ONLY",
+      "version": "0.1.0-dev"
+    },
+    {
+      "binary_name": "hostsec",
+      "goos": "linux",
+      "goarch": "arm64",
+      "bytes": 21390628,
+      "sha256": "3ecf1e1cd7fce7d193d9df3a6c24befaf1b70cce677dc833c40be960078776c9",
+      "path": "build/continuation-release/hostsec-linux-arm64",
+      "validation": "CROSS_BUILD_ONLY",
+      "validation_level": "CROSS_BUILD_ONLY",
+      "runtime_version_check": "CROSS_BUILD_ONLY",
+      "version": "0.1.0-dev"
+    },
+    {
+      "binary_name": "hostsec-collector",
+      "goos": "linux",
+      "goarch": "amd64",
+      "bytes": 5396055,
+      "sha256": "37e5a5712eb7d8d3287ef31f84425b70f9991b368da5ae4a926c8bdc506869f3",
+      "path": "build/continuation-release/hostsec-collector-linux-amd64",
+      "validation": "CROSS_BUILD_ONLY",
+      "validation_level": "CROSS_BUILD_ONLY",
+      "runtime_version_check": "NOT_RUN",
+      "version": "0.1.0"
+    },
+    {
+      "binary_name": "hostsec-collector",
+      "goos": "linux",
+      "goarch": "arm64",
+      "bytes": 5042798,
+      "sha256": "9fc8fae0ffbfa76ee1ec2c481d5d9c6c300bd3830432b1490cc6aee8f0e449da",
+      "path": "build/continuation-release/hostsec-collector-linux-arm64",
+      "validation": "CROSS_BUILD_ONLY",
+      "validation_level": "CROSS_BUILD_ONLY",
+      "runtime_version_check": "NOT_RUN",
+      "version": "0.1.0"
+    }
+  ],
+  "validation": "CROSS_BUILD_ONLY",
+  "validation_level": "CROSS_BUILD_ONLY"
+}
+
+stderr:

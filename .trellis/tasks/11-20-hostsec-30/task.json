@@ -34,12 +34,15 @@
       "HOSTSEC-45"
     ],
     "completion_evidence": [
-      "docs/05-testing/evidence/hostsec-wp4-2026-11-21-local-surfaces/TASK-MATRIX.md",
-      "docs/05-testing/evidence/hostsec-wp4-2026-11-21-local-surfaces/BLOCKED.md",
+      "docs/05-testing/evidence/hostsec-wp4-2026-11-21-loopback-e2e/TASK-MATRIX.md",
+      "docs/05-testing/evidence/hostsec-wp4-2026-11-21-loopback-e2e/BLOCKED.md",
       "backend/internal/mcp/server.go",
       "backend/internal/mcp/server_test.go",
       "backend/internal/app/service.go",
-      "docs/05-testing/evidence/hostsec-wp4-2026-11-21-local-surfaces/results.json"
+      "backend/internal/app/page.go",
+      "docs/05-testing/evidence/hostsec-wp4-2026-11-21-loopback-e2e/results.json",
+      "docs/implementation/CONTINUATION-2026-11-30-REPORT.md",
+      "docs/security/CONTINUATION-2026-11-30-REVIEW.md"
     ],
     "layout_adr": "ADR-008"
   }

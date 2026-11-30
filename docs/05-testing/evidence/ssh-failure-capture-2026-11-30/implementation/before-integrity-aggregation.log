@@ -1,0 +1,11 @@
+cwd=backend
+$ go test -count=1 ./internal/evidence -run TestNormalizedOnlyMetadata|TestNormalizedTamper
+expected_exit=1
+exit=1
+--- FAIL: TestNormalizedOnlyMetadataRemainsReadableAfterVerifyAndReopen (0.03s)
+    manifest_test.go:174: normalized-only metadata invalid/promoted: {EvidenceID:evidence-normalized-only HostID:linux-test-001 ScanID:scan-fixture-001 AttemptID:attempt-fixture-001 CollectedAt:2026-11-21T00:00:00Z ReceivedAt:2026-11-21T01:00:00Z Module:account_inventory CollectorVersion:0.1.0 Category:account RawSummary:synthetic fixture account inventory RawRef:<nil> NormalizedData:map[users:[]] SHA256:<nil> NormalizedSHA256:0x8723d428798 CollectionStatus:cancelled IntegrityStatus:verified Completeness:unavailable Warnings:[not_collected]} INVALID_CANONICAL: verified integrity requires hashes
+--- FAIL: TestNormalizedTamperCannotBeOverwrittenByLaterValidRaw (0.02s)
+    manifest_test.go:210: later valid raw overwrote failed metadata: {EvidenceID:evidence-norm-tampered HostID:linux-test-001 ScanID:scan-fixture-001 AttemptID:attempt-fixture-001 CollectedAt:2026-11-21T00:00:00Z ReceivedAt:2026-11-21T01:00:00Z Module:account_inventory CollectorVersion:0.1.0 Category:account RawSummary:synthetic fixture account inventory RawRef:0x8723d598180 NormalizedData:map[users:[]] SHA256:0x8723d598198 NormalizedSHA256:0x8723d5981b0 CollectionStatus:success IntegrityStatus:verified Completeness:complete Warnings:[]} <nil>
+FAIL
+FAIL	github.com/bingooyong/AIHostSecurityInspector/backend/internal/evidence	0.647s
+FAIL

@@ -1,0 +1,7 @@
+cwd=backend
+$ go vet ./...
+exit=124
+stdout:
+
+stderr:
+Command '['go', 'vet', './...']' timed out after 240 seconds

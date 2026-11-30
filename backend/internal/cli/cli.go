@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"regexp"
 	"runtime"
 	"time"
@@ -18,16 +19,13 @@ import (
 	"github.com/bingooyong/AIHostSecurityInspector/backend/internal/asset"
 	"github.com/bingooyong/AIHostSecurityInspector/backend/internal/audit"
 	"github.com/bingooyong/AIHostSecurityInspector/backend/internal/authorization"
-	"github.com/bingooyong/AIHostSecurityInspector/backend/internal/collector"
-	"github.com/bingooyong/AIHostSecurityInspector/backend/internal/collector/linux"
+	"github.com/bingooyong/AIHostSecurityInspector/backend/internal/collectorcommand"
 	"github.com/bingooyong/AIHostSecurityInspector/backend/internal/domain"
 	"github.com/bingooyong/AIHostSecurityInspector/backend/internal/mcp"
 	"github.com/bingooyong/AIHostSecurityInspector/backend/internal/orchestrator"
 	"github.com/bingooyong/AIHostSecurityInspector/backend/internal/planner"
-	"github.com/bingooyong/AIHostSecurityInspector/backend/internal/policy"
 	"github.com/bingooyong/AIHostSecurityInspector/backend/internal/storage"
 	"github.com/bingooyong/AIHostSecurityInspector/backend/internal/transport/ssh"
-	"path/filepath"
 )
 
 var Stdin io.Reader
@@ -93,11 +91,14 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	command := args[0]
+	if command == "collect" {
+		return collectorcommand.Run(ctx, args, stdout, stderr)
+	}
 	rest := args[1:]
 	fs := flag.NewFlagSet(command, flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	jsonOut := fs.Bool("json", false, "machine-readable JSON")
-	var file, host, targets, profile, against, requester, validFrom, validUntil, windowStart, windowEnd, timezone, intentFile, approvalFile, trustStore, inspectRoot, outDir, identities, principal, listen, journalPath, ledgerPath, module, scanID, attemptID, policyVersion, identityPath, knownHostsPath string
+	var file, host, targets, profile, against, requester, validFrom, validUntil, windowStart, windowEnd, timezone, intentFile, approvalFile, trustStore, inspectRoot, outDir, identities, principal, listen, journalPath, ledgerPath, identityPath, knownHostsPath string
 	var dryRun, consume bool
 	var timeoutSeconds, maxConcurrency int
 	action := ""
@@ -161,13 +162,6 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		fs.StringVar(&identityPath, "identity", "", "SSH identity path")
 		fs.StringVar(&knownHostsPath, "known-hosts", "", "strict known_hosts path")
 		fs.IntVar(&timeoutSeconds, "timeout-seconds", 0, "optional command deadline")
-	case "collect":
-		fs.StringVar(&module, "module", "", "collector module")
-		fs.StringVar(&scanID, "scan-id", "", "scan id")
-		fs.StringVar(&attemptID, "attempt-id", "", "attempt id")
-		fs.StringVar(&host, "host-id", "", "host id")
-		fs.StringVar(&profile, "profile", "quick", "scan profile")
-		fs.StringVar(&policyVersion, "policy-version", "1.0", "policy version")
 	case "mcp":
 		if len(rest) == 0 {
 			return fail(stderr, "INVALID_ARGUMENT", "mcp action is required", 2)
@@ -223,8 +217,6 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	switch command {
 	case "version":
 		return output(stdout, stderr, *jsonOut, map[string]string{"version": Version, "go_version": runtime.Version()}, Version)
-	case "collect":
-		return runCollect(ctx, stdout, stderr, module, scanID, attemptID, host, profile, policyVersion)
 	case "doctor":
 		result := DoctorResult{SchemaVersion: "1.0", Version: Version, OS: runtime.GOOS, Architecture: runtime.GOARCH, OfflinePlanningAvailable: true, LinuxPlatformSupported: runtime.GOOS == "linux" && (runtime.GOARCH == "amd64" || runtime.GOARCH == "arm64"), CollectorAvailable: false, ScanReady: false, Limitations: []string{"Collector and scan execution are not implemented; only offline planning is available.", "No target, credential store, scanner, database, or model endpoint was accessed."}}
 		if code := output(stdout, stderr, *jsonOut, result, "Offline planning available. Collector unavailable; scan_ready=false."); code != 0 {
@@ -433,20 +425,6 @@ func runInspectLocal(ctx context.Context, stdout, stderr io.Writer, inv asset.In
 	if result.CollectorAvailable || result.ScanReady || result.ExecutionReady {
 		return fail(stderr, "INSPECT_REJECTED", "local inspect must not mark scan ready", 1)
 	}
-	return output(stdout, stderr, true, result, "")
-}
-
-func runCollect(ctx context.Context, stdout, stderr io.Writer, module, scanID, attemptID, host, profile, policyVersion string) int {
-	if module == "" || scanID == "" || attemptID == "" || host == "" || profile == "" {
-		return fail(stderr, "INVALID_ARGUMENT", "collect requires --module, --scan-id, --attempt-id, --host-id and --profile", 2)
-	}
-	if policyVersion == "" {
-		policyVersion = policy.PolicyVersion
-	}
-	result := linux.CollectModule(ctx, "/", true, time.Now, collector.Request{
-		ScanID: scanID, AttemptID: attemptID, HostID: host, ModuleID: module, Profile: profile, PolicyVersion: policyVersion,
-		Limits: collector.Limits{Timeout: 30 * time.Second, MaxRecords: 4096, MaxBytes: 1 << 20},
-	})
 	return output(stdout, stderr, true, result, "")
 }
 

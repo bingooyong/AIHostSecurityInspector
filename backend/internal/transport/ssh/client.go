@@ -9,6 +9,7 @@ import (
 	"net"
 	"os"
 	"strconv"
+	"sync"
 	"syscall"
 	"time"
 
@@ -47,102 +48,136 @@ func (c DialConfig) Validate() error {
 	return nil
 }
 
+// CommandResult preserves bounded untrusted output independently of execution
+// success. A nonnil ExitCode records a remote exit status, never a security PASS.
+type CommandResult struct {
+	Stdout          []byte
+	ExitCode        *int
+	OutputTruncated bool
+}
+
+// Run retains its historical fail-closed output contract. New consumers that
+// can validate failure evidence must explicitly opt in to RunCaptured.
 func Run(ctx context.Context, cfg DialConfig) ([]byte, error) {
-	if err := ctx.Err(); err != nil {
+	result, err := RunCaptured(ctx, cfg)
+	if err != nil {
 		return nil, err
+	}
+	return result.Stdout, nil
+}
+
+// RunCaptured executes the fixed Collector endpoint and returns untrusted,
+// bounded stdout even on failure. Callers must validate it before evidence use.
+func RunCaptured(ctx context.Context, cfg DialConfig) (CommandResult, error) {
+	empty := CommandResult{}
+	if err := ctx.Err(); err != nil {
+		return empty, transportError(ctx, err)
 	}
 	if err := cfg.Validate(); err != nil {
-		return nil, err
-	}
-	args, err := CommandLine(cfg.Policy)
-	if err != nil {
-		return nil, err
-	}
-	remote, err := JoinCommand(cfg.Policy.AllowedBinary, args[1:])
-	if err != nil {
-		return nil, err
-	}
-	signer, err := loadIdentity(cfg.IdentityPath)
-	if err != nil {
-		return nil, err
-	}
-	callback, err := strictHostKeyCallback(cfg.Policy.KnownHostsPath)
-	if err != nil {
-		return nil, err
+		return empty, err
 	}
 	timeout := cfg.Timeout
 	if timeout <= 0 {
 		timeout = 30 * time.Second
 	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	args, err := CommandLine(cfg.Policy)
+	if err != nil {
+		return empty, err
+	}
+	remote, err := JoinCommand(cfg.Policy.AllowedBinary, args[1:])
+	if err != nil {
+		return empty, err
+	}
+	signer, err := loadIdentity(cfg.IdentityPath)
+	if err != nil {
+		return empty, err
+	}
+	callback, err := strictHostKeyCallback(cfg.Policy.KnownHostsPath)
+	if err != nil {
+		return empty, err
+	}
 	maxOut := cfg.MaxOutputBytes
 	if maxOut <= 0 {
 		maxOut = 8 << 20
 	}
-	dialer := net.Dialer{Timeout: timeout}
+	dialer := net.Dialer{}
 	addr := net.JoinHostPort(cfg.Address, strconv.Itoa(cfg.Policy.Port))
 	conn, err := dialer.DialContext(ctx, "tcp", addr)
 	if err != nil {
-		if ctx.Err() != nil {
-			return nil, ctx.Err()
-		}
-		return nil, err
+		return empty, transportError(ctx, err)
 	}
 	defer func() { _ = conn.Close() }()
+	// NewClientConn does not apply ClientConfig.Timeout to an existing connection.
+	// The connection deadline and cancellation callback cover handshake, channel
+	// creation, exec acknowledgement, and command IO, including stalled peers.
+	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
+	defer stop()
 	if deadline, ok := ctx.Deadline(); ok {
-		_ = conn.SetDeadline(deadline)
+		if err := conn.SetDeadline(deadline); err != nil {
+			return empty, err
+		}
 	}
 	clientCfg := &cryptossh.ClientConfig{
-		User:            cfg.Policy.User,
-		Auth:            []cryptossh.AuthMethod{cryptossh.PublicKeys(signer)},
-		HostKeyCallback: callback,
-		Timeout:         timeout,
-		HostKeyAlgorithms: []string{
-			cryptossh.KeyAlgoED25519,
-			cryptossh.KeyAlgoECDSA256,
-			cryptossh.KeyAlgoRSASHA256,
-		},
+		User: cfg.Policy.User, Auth: []cryptossh.AuthMethod{cryptossh.PublicKeys(signer)}, HostKeyCallback: callback,
+		HostKeyAlgorithms: []string{cryptossh.KeyAlgoED25519, cryptossh.KeyAlgoECDSA256, cryptossh.KeyAlgoRSASHA256},
 	}
 	cc, chans, reqs, err := cryptossh.NewClientConn(conn, addr, clientCfg)
 	if err != nil {
-		if ctx.Err() != nil {
-			return nil, ctx.Err()
-		}
-		if errors.Is(err, ErrHostKey) {
-			return nil, ErrHostKey
-		}
 		var keyErr *knownhosts.KeyError
-		if errors.As(err, &keyErr) {
-			return nil, ErrHostKey
+		if errors.Is(err, ErrHostKey) || errors.As(err, &keyErr) {
+			return empty, ErrHostKey
 		}
-		return nil, err
+		return empty, transportError(ctx, err)
 	}
 	client := cryptossh.NewClient(cc, chans, reqs)
 	defer func() { _ = client.Close() }()
 	session, err := client.NewSession()
 	if err != nil {
-		return nil, err
+		return empty, transportError(ctx, err)
 	}
 	defer func() { _ = session.Close() }()
-	var stdout bytes.Buffer
-	var stderr bytes.Buffer
-	session.Stdout = &limitedBuffer{buf: &stdout, max: maxOut}
-	session.Stderr = &limitedBuffer{buf: &stderr, max: 1 << 20}
-	done := make(chan error, 1)
-	go func() { done <- session.Run(remote) }()
-	select {
-	case <-ctx.Done():
-		_ = session.Close()
-		_ = client.Close()
-		return nil, ctx.Err()
-	case err := <-done:
-		if errors.Is(err, errOutputLimit) {
-			return nil, ErrOutput
-		}
-		if err != nil {
-			return nil, err
-		}
-		return stdout.Bytes(), nil
+	closeConn := func() { _ = conn.Close() }
+	stdout := &captureBuffer{max: maxOut, onLimit: closeConn}
+	stderr := &captureBuffer{max: 1 << 20, onLimit: closeConn}
+	session.Stdout = stdout
+	session.Stderr = stderr
+	// Run waits for stdout/stderr copier goroutines before returning. Closing the
+	// underlying connection interrupts each blocking SSH operation; no background
+	// output writer survives the snapshot or can race with the returned bytes.
+	err = session.Run(remote)
+	result := CommandResult{Stdout: stdout.snapshot(), OutputTruncated: stdout.exceeded() || stderr.exceeded()}
+	var exit *cryptossh.ExitError
+	if errors.As(err, &exit) {
+		code := exit.ExitStatus()
+		result.ExitCode = &code
+	} else if err == nil {
+		code := 0
+		result.ExitCode = &code
 	}
+	if result.OutputTruncated {
+		return result, errors.Join(ErrOutput, transportError(ctx, err))
+	}
+	if err != nil {
+		return result, transportError(ctx, err)
+	}
+	if ctx.Err() != nil {
+		return result, transportError(ctx, ctx.Err())
+	}
+	return result, nil
+}
+
+func transportError(ctx context.Context, err error) error {
+	if errors.Is(ctx.Err(), context.Canceled) {
+		return errors.Join(context.Canceled, err)
+	}
+	var netErr net.Error
+	deadline, hasDeadline := ctx.Deadline()
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) || errors.Is(err, context.DeadlineExceeded) || errors.As(err, &netErr) && netErr.Timeout() || hasDeadline && !time.Now().Before(deadline) {
+		return errors.Join(ErrTimeout, context.DeadlineExceeded, err)
+	}
+	return err
 }
 
 func loadIdentity(path string) (cryptossh.Signer, error) {
@@ -187,14 +222,42 @@ func strictHostKeyCallback(path string) (cryptossh.HostKeyCallback, error) {
 
 var errOutputLimit = errors.New("output limit")
 
-type limitedBuffer struct {
-	buf *bytes.Buffer
-	max int64
+type captureBuffer struct {
+	mu        sync.Mutex
+	buf       bytes.Buffer
+	max       int64
+	truncated bool
+	onLimit   func()
 }
 
-func (l *limitedBuffer) Write(p []byte) (int, error) {
-	if int64(l.buf.Len()+len(p)) > l.max {
-		return 0, errOutputLimit
+func (b *captureBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	remaining := b.max - int64(b.buf.Len())
+	if int64(len(p)) <= remaining {
+		n, err := b.buf.Write(p)
+		b.mu.Unlock()
+		return n, err
 	}
-	return l.buf.Write(p)
+	n := int(remaining)
+	if n > 0 {
+		_, _ = b.buf.Write(p[:n])
+	}
+	b.truncated = true
+	b.mu.Unlock()
+	if b.onLimit != nil {
+		b.onLimit()
+	}
+	return n, errOutputLimit
+}
+
+func (b *captureBuffer) snapshot() []byte {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return append([]byte(nil), b.buf.Bytes()...)
+}
+
+func (b *captureBuffer) exceeded() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.truncated
 }

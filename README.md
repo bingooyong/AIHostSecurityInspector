@@ -21,7 +21,7 @@ make build
 ./build/hostsec api --listen 127.0.0.1:18080 --file examples/hosts.yaml --identities examples/identities.json
 ```
 
-`doctor` 明确 Collector 未实现、scan_ready=false，并退出1；这不是扫描失败假绿。四种Profile均为离线描述，plan始终execution_ready=false、limits.enforced=false。deep/IR展示审批要求；本地审批工作流仍不是平台审批。样例只含文档地址，不连接目标。`scan` 与 `mcp serve` 仍被拒绝。`mcp stdio` 继承 `--principal`，请求 JSON 不能自报角色。API 只绑定 loopback，身份来自 `X-HostSec-Principal` 且必须存在于本地 identities。
+`doctor` 保持 Collector 不可用声明、scan_ready=false，并退出1；这不是扫描失败假绿。四种Profile均为离线描述，plan始终execution_ready=false、limits.enforced=false。deep/IR展示审批要求；本地审批工作流仍不是平台审批。样例只含文档地址，不连接目标。`scan` 与 `mcp serve` 仍被拒绝。`mcp stdio` 继承 `--principal`，请求 JSON 不能自报角色。API 只绑定 loopback，身份来自 `X-HostSec-Principal` 且必须存在于本地 identities。
 
 资产支持严格单文档YAML/JSON，最大1MiB/1000主机；显式授权、Profile白名单、稳定且非IP的host_id、strict host key与认证引用。未知/重复/空值/别名/多文档/非普通文件会被拒绝。分组混合未授权主机会整体拒绝。原V1示例含未实现字段，故当前可运行严格样例位于examples/hosts.yaml；不静默忽略来源字段。空授权列表可展示，空目标不可计划。
 
@@ -33,11 +33,13 @@ make tools
 make check
 ```
 
-工具装到build/tools，不替换用户全局工具。验证包括格式、vet、race、lint、CLI/Schema、安全边界、DAG/来源/链接、漏洞、SBOM及Linux双架构构建。CI已配置，远端尚未执行；Linux交叉编译仅证明构建，Collector双架构运行仍待实现与测试。未来结果Schema的正反样例只验证契约形状，不是扫描/证据/AI运行验收。
+前端验证使用Node24 LTS（本轮24.14.0）；本机Node26与当前固定Playwright解包/清理存在兼容问题，详见最新续做报告。选择已有Node24环境运行make check，不改全局Node或升级锁定依赖。
+
+工具装到build/tools，不替换用户全局工具。验证包括格式、vet、race、lint、CLI/Schema、安全边界、DAG/来源/链接、漏洞、SBOM及Linux双架构构建。CI已配置，远端尚未执行；Linux交叉编译仅证明构建，Collector双架构运行仍待验收。未来结果Schema的正反样例只验证契约形状，不是扫描/证据/AI运行验收。
 
 ## 工程入口
 
-- [本轮执行报告](docs/implementation/BOOTSTRAP-REPORT.md)、[验收结果](docs/05-testing/ACCEPTANCE-RESULTS.md)、[对抗审计](docs/security/ADVERSARIAL-REVIEW.md)
+- [SSH失败证据续做报告](docs/implementation/SSH-FAILURE-CAPTURE-REPORT.md)、[Collector/MCP续做报告](docs/implementation/CONTINUATION-2026-11-30-REPORT.md)、[首次执行报告](docs/implementation/BOOTSTRAP-REPORT.md)、[验收结果](docs/05-testing/ACCEPTANCE-RESULTS.md)、[对抗审计](docs/security/ADVERSARIAL-REVIEW.md)
 - [仓库盘点](docs/00-project-inventory.md)、[来源审查](docs/implementation/SOURCE-REVIEW.md)
 - [产品需求](docs/01-product/PRD.md)、[MVP实施计划](docs/implementation/MVP-PLAN.md)
 - [系统架构](docs/02-architecture/SYSTEM-ARCHITECTURE.md)、[CLI契约](docs/03-sdd/CLI-SDD.md)、[领域模型](docs/03-sdd/DOMAIN-MODEL.md)
@@ -58,12 +60,12 @@ examples/      无害配置示例
 scripts/       跨工程验证脚本
 ```
 
-backend/cmd/hostsec当前已实现本地 CLI/MCP stdio/loopback API 装配；Collector、区域 Runner、常驻主机 Agent 仍无企业入口。常驻主机Agent与AI Agent分开；当前仍不安装常驻Agent。单Go module无需go.work，各binary只装配自身依赖；特权Collector后续须校验不依赖模型/数据库的窄依赖树。
+backend/cmd/hostsec当前已实现本地 CLI/MCP stdio/loopback API 装配；Collector、区域 Runner、常驻主机 Agent 仍无企业入口。常驻主机Agent与AI Agent分开；当前仍不安装常驻Agent。单Go module无需go.work，各binary只装配自身依赖；独立backend/cmd/hostsec-collector已实现，使用make build-collector构建；scripts/check_collector.py检查本机/Linux双架构窄依赖树及安全命令。SSH部署使用专用制品，不重命名完整CLI。
 
 [目录迁移与AGENTS报告](docs/implementation/REPOSITORY-LAYOUT-REPORT.md) · [工程目录契约](docs/02-architecture/REPOSITORY-LAYOUT.md) · [目录决策ADR-008](docs/07-decisions/ADR/ADR-008.md) · [WP1详细计划](docs/implementation/WP1-DETAILED-PLAN.md)
 
 工程约束入口为AGENTS.md和.trellis/spec/backend/go/；Trellis已注册backend与frontend包。frontend规范层描述本地控制台，不是生产UI验收。
 
-下一交付为MVP-1剩余契约与调度前置，再依DAG推进Linux采集/证据/规则/报告端到端。SSH、审批、可信基线、资源守卫与授权复核均须在对应扫描上线前通过测试。MCP/区域Runner为WP6，API/Web为WP7。
+后续以机器DAG及最新完成证据继续PARTIAL/BLOCKED项，避免重复已实现切片。SSH、审批、可信基线、资源守卫与授权复核均须在对应扫描上线前通过测试。MCP/区域Runner为WP6，API/Web为WP7。
 
 默认READ_ONLY；不自动处置、不任意Shell、不探测未授权IP、不关闭SSH主机校验、不外发敏感原始日志。没有命中规则不代表绝对没有木马。真实企业主机/权限/窗口/外发政策尚未提供，本轮不部署、不发布、不连接生产。

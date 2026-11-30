@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "scope": "27 current local gates+source hash consistency+baseline/history+test process cleanup, not live host or remoteCI acceptance",
+  "aggregate_result": "full-check/results.json",
+  "aggregate_gate_count": 27,
+  "changed_verified_sources": [],
+  "checks": [
+    {
+      "check": "baseline",
+      "command": [
+        "python3",
+        "scripts/validate_baseline.py"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "stdout": "PASS: 48 acyclic task contracts, 22 unchanged source files, 67 local document links\n",
+      "stderr": ""
+    },
+    {
+      "check": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "check": "history",
+      "command": [
+        "git",
+        "diff",
+        "--name-only",
+        "--",
+        "docs/AI-Host-Security-Inspector-V1.0",
+        "docs/05-testing/evidence/bootstrap",
+        "docs/05-testing/evidence/layout-migration"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "check": "e2e-port-18080-cleanup",
+      "exit_code": 1,
+      "stdout": ""
+    },
+    {
+      "check": "e2e-port-4173-cleanup",
+      "exit_code": 1,
+      "stdout": ""
+    }
+  ]
+}

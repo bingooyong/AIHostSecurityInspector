@@ -10,7 +10,7 @@ Root commands: make build/test/vet/lint/check/release. Direct module commands: g
 
 ## 3. Contracts
 
-backend/go.mod declares github.com/bingooyong/AIHostSecurityInspector/backend. All project imports include /backend. backend/cmd/hostsec is the current thin entry point; backend/internal/{cli,asset,policy,planner} own current behavior. backend/tools/check-boundaries is Go tooling. backend/.golangci.yml owns Go lint configuration. Root schemas/examples/scripts are shared repository resources; Python tools derive root from __file__ and use explicit backend cwd for Go commands. Root build/ remains the artifact/tool directory. Frontend/integrations/deploy are future boundaries, not existing runnable applications.
+backend/go.mod declares github.com/bingooyong/AIHostSecurityInspector/backend. All project imports include /backend. backend/cmd/hostsec is the current thin entry point; backend/internal/{cli,asset,policy,planner} own current behavior. backend/tools/check-boundaries is Go tooling. backend/.golangci.yml owns Go lint configuration. Root schemas/examples/scripts are shared repository resources; Python tools derive root from __file__ and use explicit backend cwd for Go commands. Root build/ remains the artifact/tool directory. Frontend is a PARTIAL local React/TypeScript console; integrations contains product Skills. Deployment remains separately authorized.
 
 ## 4. Validation and errors
 
@@ -28,7 +28,7 @@ Good: make check from repo root; go -C backend test ./... without root module ha
 
 ## 6. Tests required
 
-Existing regression tests and 11 real CLI cases must retain stdout/stderr/exit exactly after migration. Test the module directly and via root Makefile; check module imports, fixture paths, CI setup-go version/cache paths, SBOM/build artifacts and new source hashes. Preserve old bootstrap evidence. Collector implementation later adds go list -deps allowlist tests; current internal visibility is not a security boundary.
+Existing regression tests and 11 real CLI cases must retain stdout/stderr/exit exactly after migration. Test the module directly and via root Makefile; check module imports, fixture paths, CI setup-go version/cache paths, SBOM/build artifacts and new source hashes. Preserve old bootstrap evidence. Collector uses cmd/hostsec-collector and internal/collectorcommand, with go list -deps allowlists for local and Linux amd64/arm64 enforced by scripts/check_collector.py. Domain has no asset/parser dependency; mapping lives in asset. See entrypoint-boundaries.md for commands, errors and tests. Internal visibility is not an OS privilege boundary.
 
 ## 7. Wrong vs correct
 

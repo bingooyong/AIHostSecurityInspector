@@ -1,0 +1,6 @@
+{
+  "docs/security/CONTINUATION-2026-11-30-REVIEW.md": "97315eb32c148bd6e37a6c86ddf31d06a08df1968412cbefb44bd994747463ba",
+  "docs/implementation/CONTINUATION-2026-11-30-REPORT.md": "6d7508797b1fb70218068f3267ed62c90f3500ee8b0345ef0d95c7ecbb357fe3",
+  "docs/implementation/task-dag.json": "cc5f4d23135151c04106fac9d18e6f1dd3a2b7af713f14a368c298468450cdb2",
+  ".trellis/tasks/11-20-hostsec-master/task.json": "fb5773eb72d5a047481d868e5cbd711cc1c31af19f5eb3366a529ea6d85240d9"
+}

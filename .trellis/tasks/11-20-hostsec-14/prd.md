@@ -17,7 +17,7 @@ HOSTSEC-08, HOSTSEC-32A。父子结构不代表依赖；以 task-dag.json 为准
 ## 风险
 SSH远端本质命令字符串需封闭常量构造
 
-状态 PLANNED；实施前细化本任务技术未知，不扩大授权范围。
+状态按task.json的delivery_status与DAG完成证据解释：既有严格loopback SSH实现已有测试/单环境实验室记录，不代表企业或双架构验收。2026-11-30新增失败捕获/总超时切片见docs/implementation/SSH-FAILURE-CAPTURE-PLAN.md，实施前明确输入/失败/证据契约，不扩大授权范围。
 
 ## 模块接口输入
 - docs/02-architecture/SECURITY-ARCHITECTURE.md

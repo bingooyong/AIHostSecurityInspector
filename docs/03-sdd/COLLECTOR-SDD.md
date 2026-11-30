@@ -1,6 +1,6 @@
 # Linux Collector 与工具 Adapter 详细设计
 
-状态：PARTIAL。rooted Linux fixture 已实现 host_identity、process_inventory、network_inventory、account_inventory、service_inventory、persistence_inventory；doctor.collector_available 仍为 false，无真实主机/双架构 VM 验收，不采集当前工作站或连接测试/生产主机。首期目标 Linux x86_64/ARM64，发行版支持须由实际 VM/容器矩阵证明。Windows 独立后续任务，不以空接口宣称支持。
+状态：PARTIAL。rooted Linux fixture/既有单架构实验室覆盖见DAG完成证据；本轮新增独立固定Collector入口，不采集当前工作站或连接测试/生产主机。doctor.collector_available仍为false，双架构/多主机MVP验收未完成。首期目标 Linux x86_64/ARM64，发行版支持须由实际 VM/容器矩阵证明。Windows 独立后续任务，不以空接口宣称支持。
 
 ## 1. 调用契约
 
@@ -50,3 +50,17 @@ quick 含前七模块。standard 加 package_inventory、vulnerability_correlati
 fixture 测文件格式、权限、PID 竞争、关联失败、恶意长行、路径变化和上限；Linux VM/容器实跑核对进程/监听与人工读数；x86_64 和 ARM64 各自运行，不能以交叉编译替代。SSH 测试单独验证认证/指纹/超时。工具每个版本验证缺失/权限/退出码/超时/解析/只读副作用，使用 EICAR 与无害 YARA 样本，禁止真实恶意样本。
 
 失陷内核、权限不足、命名空间隔离、短生命周期、加密/无文件恶意行为都会形成盲区。隐藏进程仅能通过 `/proc` 与独立可得视图交叉比对得到异常信号；没有可信独立视图则 UNKNOWN，不能宣称排除 Rootkit。
+
+## 6. 2026-11-30 已实现入口约束
+
+独立程序backend/cmd/hostsec-collector，构建make build-collector；不是重命名hostsec。collect参数/错误/SSH_ORIGINAL_COMMAND语法与传递依赖门禁详见.trellis/spec/backend/go/entrypoint-boundaries.md。资产转换归asset，domain不再依赖YAML配置解析。quick/standard固定模块，deep/IR因无入口审批拒绝。固定30s/4096记录/1MiB读取/2MiB输出预算不等于全进程RSS或deep资源验收。
+
+正常送达typed模块结果时exit0，结果status可能partial/failed/not_available，不能解释为检测PASS；context取消/超时与参数/输出故障非零。SSH传输非零时会丢弃stdout，编排端另留执行失败元数据。原lab_sshd.sh需显式提供专用Collector制品；本轮没有执行安装/启动脚本。
+
+## 7. SSH失败输出与本地取消证据修订
+
+现有loopback SSH路径采用RunCaptured：有界stdout与执行错误分别返回，配置总超时覆盖拨号/握手/会话/命令，短父deadline优先。旧Run兼容失败nil,error；生产者不能仅凭JSON或远端exit0声称安全。控制端严格校验固定版本/模块/时间/状态/数组、唯一精确JSON字段及EOF，拒绝peer raw证据引用；196条peer warning为200条Evidence预算保留本地警告。
+
+完整有效stdout按收到原字节落Raw（含合法空白），Normalized记控制端失败/timeout/cancelled；无效/截断数据不伪造成完整证据。执行前cfg地址/transport/user/port绑定选中授权资产；AuthRef/KnownHostsRef resolver和已认证principal尚未接入此lab路径，host_id仅请求标签，source authenticity仍unverified。
+
+父取消后不派发新模块/规则/工具/AI/报告，只用同一个5s协作context完成当前/未开始模块元数据、manifest、验证与索引；压力停止期间取消也不得逐项续期。原取消与收尾错误保留，磁盘失败/超时不称为保存完整。详见ADR-010、ssh-failure-capture code-spec及本轮执行报告，真实双架构/多主机验收不由这些合成测试替代。

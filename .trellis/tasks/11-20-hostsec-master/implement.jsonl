@@ -4,3 +4,9 @@
 {"file": "docs/02-architecture/REPOSITORY-LAYOUT.md", "reason": "User-approved multi-project layout correction and behavior-preserving migration"}
 {"file": "docs/implementation/LAYOUT-MIGRATION-PLAN.md", "reason": "User-approved multi-project layout correction and behavior-preserving migration"}
 {"file": "docs/07-decisions/ADR/ADR-008.md", "reason": "User-approved multi-project layout correction and behavior-preserving migration"}
+{"file": "docs/implementation/CONTINUATION-2026-11-30.md", "reason": "Current upstream baseline, bounded continuation scope and verification"}
+{"file": ".trellis/spec/backend/go/entrypoint-boundaries.md", "reason": "2026-11-30 executable Collector and MCP resource/input contracts"}
+{"file": "docs/07-decisions/ADR/ADR-009.md", "reason": "2026-11-30 executable Collector and MCP resource/input contracts"}
+{"file": "docs/implementation/SSH-FAILURE-CAPTURE-PLAN.md", "reason": "Current approved continuation: bounded SSH transport failure capture and cancellation evidence finalization"}
+{"file": "docs/07-decisions/ADR/ADR-010.md", "reason": "Decision for bounded capture/error semantics and raw/normalized failure evidence"}
+{"file": ".trellis/spec/backend/go/ssh-failure-capture.md", "reason": "Current transport/cancellation/evidence executable contracts; verify against actual implementation"}

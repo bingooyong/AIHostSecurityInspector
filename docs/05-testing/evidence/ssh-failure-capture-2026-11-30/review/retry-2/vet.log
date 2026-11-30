@@ -1,0 +1,6 @@
+cwd=backend
+$ go vet ./internal/transport/ssh ./internal/orchestrator ./internal/evidence
+exit=0
+stdout:
+
+stderr:

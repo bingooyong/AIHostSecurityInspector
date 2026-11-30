@@ -1,0 +1,11 @@
+cwd=.
+$ python3 scripts/test_build_release.py
+exit=0
+stdout:
+
+stderr:
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.225s
+
+OK

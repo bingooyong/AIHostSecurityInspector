@@ -1,0 +1,8 @@
+{
+  "backend/internal/transport/ssh/client.go": "f11af3f072035d98bf61dd9f2a6f9da24b6e6426ac7b2d6735cc150d248d4f50",
+  "backend/internal/transport/ssh/client_test.go": "dda44291d7757128b2bb75dfde1b4101fa07419b3f526217e48db241c52d10ed",
+  "backend/internal/transport/ssh/failure_capture_test.go": "3759602067cd93de85f1a4c03e9bc83ff1933832539f100aeb392515f9ea6946",
+  "backend/internal/orchestrator/inspect_local.go": "ac93b2be037963f43819d1902f78a10587675568e9d201d0803f792603defb2c",
+  "backend/internal/orchestrator/ssh_capture.go": "0b7d957b7cc6d26643c57b51745a3a5b4b48fb773776fa39c7cde616a6408fbe",
+  "backend/internal/orchestrator/ssh_capture_test.go": "4ea9ddd4fe70d6130e101f7c0f497e1f3970a1f97c301ac6dd14adaff8c3cfb4"
+}

@@ -1,6 +1,6 @@
 # 证据与离线结果包详细设计
 
-状态：PARTIAL。库级 EvidenceStore 已实现 Put/GetMetadata/OpenRaw/Recover（对象先落盘再登记元数据、0700/0600、孤立对象隔离不静默删除）；无签名/Manifest（HOSTSEC-16）、无导入导出、不能把 SHA-256 当来源真实或 verified。原始 V1.0 Schema 仅为草案，新契约必须按本设计和领域模型独立版本化。
+状态以当前DAG与实现证据为准：库级EvidenceStore已实现Put/GetMetadata/OpenRaw/Recover、摘要Manifest/Verify与离线结果包等本地能力。原对象先落盘再登记元数据、0700/0600、孤立对象隔离不静默删除的约束保持；HASH相对清单验证不能当来源真实或企业运行验收。原始 V1.0 Schema 仅为草案，新契约必须按本设计和领域模型独立版本化。
 
 ## 1. 三个分离视图
 
@@ -38,3 +38,9 @@ Finding 只能引用真实存在、同 host_id/scan_id、完整性有效并支�
 ## 6. 测试与验收
 
 单元：空/二进制字节摘要、并发 ID 冲突、路径穿越、符号链接、写入失败、磁盘配额、取消与无摘要失败对象。集成：对象/manifest 各自篡改、删对象、重复 ID、签名过期/未知公钥、压缩炸弹/设备条目、崩溃中断与恢复、跨 host/scan 引用、整包往返。对象原字节与 hash、Finding 链接有效率 100% 是 MVP-4 门禁。没有完成这些测试，不把单纯 SHA-256 函数测试称为证据完整性验收。
+
+## 7. 已实现SSH失败证据写入约束
+
+有效完整peer stdout作为准确收到的Raw字节，不以重编码后的模块对象替代；Normalized中的采集status由控制端传输结果决定，传输失败不能SupportsDetection。RawSummary/固定warning明确untrusted peer/source authenticity unverified；无原文时保留本地失败元数据，raw_ref/hash可空，不外存stderr。原始状态与规范化失败状态不同是明确的lineage，不修写原文消除差异。
+
+InspectLocal在模块返回后首次Put即使用有界本地收尾context，防止父取消中断Put后同ID重试。取消时共用一个5s预算贯穿当前/待执行模块metadata、BuildManifest/Verify/List，停止其余业务；errors.Join保留原取消和收尾失败。该协议不是跨全部对象/DB的原子事务或OS写入硬时限，部分失败可留下Recover待隔离对象，不能报告完全成功。当前实现/测试细节见.trellis/spec/backend/go/ssh-failure-capture.md与SSH-FAILURE-CAPTURE-REPORT。

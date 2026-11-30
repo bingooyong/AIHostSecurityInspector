@@ -52,7 +52,11 @@
       "docs/05-testing/evidence/hostsec-wp4-2026-11-21-local-surfaces/BLOCKED.md",
       "backend/internal/orchestrator/job.go",
       "docs/05-testing/evidence/hostsec-wp4-2026-11-21-local-surfaces/results.json",
-      "docs/05-testing/evidence/hostsec-wp5-2026-11-21-box-lab/TASK-MATRIX.md"
+      "docs/05-testing/evidence/hostsec-wp5-2026-11-21-box-lab/TASK-MATRIX.md",
+      "docs/05-testing/evidence/hostsec-wp5-2026-11-21-lab-surfaces/TASK-MATRIX.md",
+      "docs/implementation/SSH-FAILURE-CAPTURE-PLAN.md",
+      "docs/implementation/SSH-FAILURE-CAPTURE-REPORT.md",
+      "docs/security/SSH-FAILURE-CAPTURE-REVIEW.md"
     ],
     "layout_adr": "ADR-008"
   }

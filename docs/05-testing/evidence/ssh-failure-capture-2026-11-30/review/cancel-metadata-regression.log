@@ -1,0 +1,13 @@
+cwd=backend
+mutation=isolated Go overlay regression; no workspace source change
+$ go test -count=1 -overlay /var/folders/sh/9mz02c2x52gcpgcyy3rrt6440000gn/T/hostsec-review-cancel-meta-75atopa9/overlay.json ./internal/orchestrator -run TestReviewCancelledMetadataReadableAfterVerification -v
+exit=1
+stdout:
+=== RUN   TestReviewCancelledMetadataReadableAfterVerification
+    ssh_capture_test.go:397: persisted cancelled metadata is unreadable after verification: {EvidenceID:evidence-process-inventory HostID:linux-box-lab-ssh-001 ScanID:scan-review-meta AttemptID:attempt-review-meta CollectedAt:2026-11-30T14:15:12Z ReceivedAt:2026-11-30T14:15:12Z Module:process_inventory CollectorVersion:0.1.0 Category:process RawSummary:process_inventory local failure metadata; no peer raw bytes preserved RawRef:<nil> NormalizedData:map[completeness:unavailable module:process_inventory records:[] status:cancelled warnings:[collection_cancelled]] SHA256:<nil> NormalizedSHA256:0x3570e4568b28 CollectionStatus:cancelled IntegrityStatus:verified Completeness:unavailable Warnings:[collection_cancelled ssh_source_authenticity_unverified ssh_peer_raw_not_preserved]} INVALID_CANONICAL: verified integrity requires hashes
+--- FAIL: TestReviewCancelledMetadataReadableAfterVerification (0.07s)
+FAIL
+FAIL	github.com/bingooyong/AIHostSecurityInspector/backend/internal/orchestrator	0.577s
+FAIL
+
+stderr:

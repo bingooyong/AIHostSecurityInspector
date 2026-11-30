@@ -39,3 +39,7 @@ Web/PostgreSQL/对象存储为 WP7 以后部署范围，安全审计角色只读
 发布包包含版本、提交、工具链、平台、SBOM、许可证、二进制 SHA-256、规则/策略/Schema/内容版本与签名。门禁含格式/vet/lint/单元/集成/漏洞/Schema/规则正反例/安全边界/构建产物验证；本地已执行与 CI 配置存在分开报告。
 
 升级前在测试环境验证数据兼容，保留旧二进制和只读数据备份。数据库迁移与 Collector 部署有独立回滚点；回滚不得覆盖已有证据或把新 Schema 结果静默降级。生产变更需用户明确授权，本轮不发布、不推送、不连接生产。
+
+## 2026-11-30 Collector制品修订
+
+make release同时生成build/hostsec-collector-linux-amd64与-arm64，manifest逐项记录collector_version/hash/架构；不是重命名hostsec。批准的实验室安装须将HOSTSEC_COLLECTOR_BIN显式指向对应专用制品，核对摘要/权限后才执行lab_sshd.sh。该脚本会建立账号/密钥、修改实验室账号并启动loopback sshd，不能因构建通过自动运行。本轮没有执行部署。进程help/version/拒绝测试与交叉编译不等于SSH双架构运行验收。

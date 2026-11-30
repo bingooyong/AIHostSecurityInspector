@@ -22,6 +22,11 @@ jobs:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
           cache: true
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.13'
@@ -43,5 +48,6 @@ jobs:
           path: |
             docs/05-testing/evidence/ci
             build/hostsec-linux-*
+            build/hostsec-collector-linux-*
             build/build-manifest.json
             build/sbom.cdx.json

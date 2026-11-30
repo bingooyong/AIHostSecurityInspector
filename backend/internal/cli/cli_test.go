@@ -150,3 +150,19 @@ func TestCollectRequiresIdentities(t *testing.T) {
 		t.Fatal("collect without required flags succeeded")
 	}
 }
+
+func TestCollectUsesRestrictedCommandContract(t *testing.T) {
+	base := []string{"collect", "--module", "host_identity", "--scan-id", "scan-test", "--attempt-id", "attempt-test", "--host-id", "linux-test", "--profile", "quick", "--json"}
+	for _, extra := range [][]string{{"--host-id", "other-host"}, {"--execute-shell", "id"}, {"api"}} {
+		args := append(append([]string{}, base...), extra...)
+		code, out, diagnostics := call(args...)
+		if code != 2 || out != "" || !json.Valid([]byte(diagnostics)) {
+			t.Fatalf("unrestricted collect: code=%d stdout=%q stderr=%q", code, out, diagnostics)
+		}
+	}
+	base[10] = "deep"
+	code, out, diagnostics := call(base...)
+	if code != 2 || out != "" || !json.Valid([]byte(diagnostics)) {
+		t.Fatalf("collect accepted an approval-only profile: code=%d stdout=%q stderr=%q", code, out, diagnostics)
+	}
+}

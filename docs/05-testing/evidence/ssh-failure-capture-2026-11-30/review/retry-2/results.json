@@ -1,0 +1,44 @@
+[
+  {
+    "check": "race",
+    "command": [
+      "go",
+      "test",
+      "-race",
+      "-count=1",
+      "./internal/transport/ssh",
+      "./internal/orchestrator",
+      "./internal/evidence"
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "elapsed_seconds": 9.83449966700573
+  },
+  {
+    "check": "vet",
+    "command": [
+      "go",
+      "vet",
+      "./internal/transport/ssh",
+      "./internal/orchestrator",
+      "./internal/evidence"
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "elapsed_seconds": 1.655516083992552
+  },
+  {
+    "check": "lint",
+    "command": [
+      "/Users/bingooyong/Code/01Code/github.com/bingooyong/AIHostSecurityInspector/build/tools/golangci-lint",
+      "run",
+      "--timeout=3m",
+      "./internal/transport/ssh/...",
+      "./internal/orchestrator/...",
+      "./internal/evidence/..."
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "elapsed_seconds": 3.691400290990714
+  }
+]

@@ -5,8 +5,10 @@ Package: backend (backend/); layer: go. Read the real module and task artifacts 
 ## Pre-Development Checklist
 
 - [Directory and module contracts](directory-structure.md): required for every Go/build/CI/path change.
+- [SSH failure capture](ssh-failure-capture.md): required for transport/cancellation/raw-evidence changes.
+- [Entrypoint boundaries](entrypoint-boundaries.md): standalone Collector dependencies/SSH parsing and bounded MCP frames.
 - [Quality and tests](quality-guidelines.md), [errors](error-handling.md), [logging](logging-guidelines.md): required for runtime changes.
-- [Database](database-guidelines.md): storage work only; no database exists in the offline slice.
+- [Database](database-guidelines.md): storage work only; current local fixture flows use SQLite, while offline asset/plan commands do not open it.
 - Load task prd/design/implement and every relevant JSONL source. Read docs/03-sdd/CLI-SDD.md for current CLI behavior; REPOSITORY-LAYOUT and ADR-008 own monorepo structure.
 
 ## Quality Check
@@ -21,4 +23,4 @@ From the repository root run make test/vet/lint/boundaries/layout/baseline/check
 - backend/tools/check-boundaries/main.go and scripts/check_layout.py: runtime/import and repository/module boundaries.
 - scripts/verify.py: records gates/cwd/exits under current evidence directory; does not rewrite bootstrap evidence.
 
-Collector/Rule/Analyzer extension tests now exist as PARTIAL local/fixture coverage. Linux runtime acceptance, SSH, platform identity, and hosted frontend E2E remain unverified.
+Collector/Rule/Analyzer and local frontend/API/MCP tests exist; current delivery status and historical single-architecture lab evidence are in the DAG. Enterprise identity, dual-architecture/multihost runtime and hosted frontend acceptance remain incomplete. Do not replace these with fixture or cross-build success.

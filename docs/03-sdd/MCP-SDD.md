@@ -1,6 +1,6 @@
 # MCP、Skill 与平台接入契约
 
-状态：PLANNED。MCP 为 WP6；首期 MVP-6 的 Skill 可通过已验收 CLI 接入，但不能把仅有模板视为 Agent 集成完成。本轮不部署服务、不启用源插件占位 endpoint。
+状态：PARTIAL。已有本地stdio MCP十业务工具、固定本地主体/授权及fixture链路；平台身份、HTTP MCP、真实主机端到端尚未完成。产品Skill见integrations，V1来源模板不等于当前交付。本轮不部署服务、不启用源插件占位endpoint。
 
 ## 1. 应用服务复用
 
@@ -46,3 +46,7 @@ host-security-inspection 负责识别意图、检查授权清单、先 dry-run�
 ## 6. 验证
 
 契约测试逐工具验证 Schema、真实主体、跨主机/区域/任务读取、审批失效、幂等、取消与限额；恶意证据指令不得新增调用。枚举工具表中不存在任意命令或处置入口；用模拟 MCP client 和 CLI 进程测试链路，成功获取规则报告才验收。仅启动服务、列出工具或编译 SDK 不算 MVP-6/WP6 完成。
+
+## 7. 2026-11-30 输入预算回归修复
+
+Serve使用4KiB分片先计数后trim/JSON解码，每帧最多1MiB（仅LF分隔符不计，CR/空白计入）。超限读取最多预算+4KiB，返回既有-32600错误并结束会话，不无限排空输入。顶层与strict参数解码均要求第二次Decode为EOF，尾随对象/垃圾不得产生计划等业务副作用。context在分片间检查；任意阻塞Reader需调用方close/deadline，不能声明可立即抢占。具体签名/错误矩阵/测试见.trellis/spec/backend/go/entrypoint-boundaries.md；本修复不改变notification、catalog或企业身份未验收状态。

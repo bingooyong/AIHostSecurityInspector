@@ -1,0 +1,9 @@
+cwd=backend
+$ go test -race -count=1 ./internal/transport/ssh ./internal/orchestrator ./internal/evidence
+exit=0
+stdout:
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/transport/ssh	1.772s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/orchestrator	7.452s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/evidence	1.997s
+
+stderr:

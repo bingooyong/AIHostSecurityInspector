@@ -11,8 +11,8 @@ Package: frontend (frontend/); layer: local React + TypeScript console. A lockfi
 
 ## Quality Check
 
-HOSTSEC-34 is PARTIAL: local pages for assets/jobs/evidence/rules/approvals, plus lint/typecheck/test/build gates. Authorization remains in Go. Playwright against a live API, platform identity, and production hosting remain unverified.
+HOSTSEC-34 is PARTIAL: local pages for assets/jobs/evidence/rules/approvals, plus lint/typecheck/test/build gates. Authorization remains in Go. Two Playwright tests against the real local loopback API/fixture passed under the pinned Node24.14.0 in continuation-2026-11-30/retry-2. Platform identity, real host scanning and production hosting remain unverified.
 
 ## Existing examples
 
-None. Consume versioned `schemas/` and the future Web API only. Skills/MCP clients live in `integrations/`, not in this UI.
+Current frontend/src and tests/e2e/console.spec.ts consume the loopback API with server-side authorization. Use versioned `schemas/` and approved API contracts only. Skills/MCP clients live in `integrations/`, not in this UI.

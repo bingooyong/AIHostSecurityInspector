@@ -1,0 +1,7 @@
+cwd=backend
+$ golangci-lint run ./internal/transport/ssh/... ./internal/orchestrator/... ./internal/evidence/...
+exit=0
+stdout:
+0 issues.
+
+stderr:

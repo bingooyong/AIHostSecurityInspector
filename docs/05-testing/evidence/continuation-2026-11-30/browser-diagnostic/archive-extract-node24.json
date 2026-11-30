@@ -1,0 +1,7 @@
+{
+  "scope": "same downloaded official browser archive, same Playwright extractor under existing Node24, temporary output removed; not runtime acceptance",
+  "exit_code": 0,
+  "elapsed_seconds": 2.97515158400347,
+  "stdout": "extracted\n",
+  "stderr": ""
+}

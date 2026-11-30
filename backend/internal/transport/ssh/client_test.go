@@ -177,6 +177,19 @@ func startServer(t *testing.T, handler func(string) ([]byte, uint32)) *testServe
 }
 
 func startServerOnPort(t *testing.T, userPriv ed25519.PrivateKey, _ int, handler func(string) ([]byte, uint32)) *testServer {
+	return startTestServer(t, userPriv, handler, nil)
+}
+
+func startStreamingServer(t *testing.T, stream func(cryptossh.Channel)) *testServer {
+	t.Helper()
+	_, priv, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return startTestServer(t, priv, nil, stream)
+}
+
+func startTestServer(t *testing.T, userPriv ed25519.PrivateKey, handler func(string) ([]byte, uint32), stream func(cryptossh.Channel)) *testServer {
 	t.Helper()
 	userSigner, err := cryptossh.NewSignerFromKey(userPriv)
 	if err != nil {
@@ -230,14 +243,14 @@ func startServerOnPort(t *testing.T, userPriv ed25519.PrivateKey, _ int, handler
 				_ = conn.Close()
 				return
 			}
-			go serveSSH(conn, cfg, handler)
+			go serveSSH(conn, cfg, handler, stream)
 		}
 	}()
 	t.Cleanup(func() { srv.shutdown() })
 	return srv
 }
 
-func serveSSH(conn net.Conn, cfg *cryptossh.ServerConfig, handler func(string) ([]byte, uint32)) {
+func serveSSH(conn net.Conn, cfg *cryptossh.ServerConfig, handler func(string) ([]byte, uint32), stream func(cryptossh.Channel)) {
 	defer func() { _ = conn.Close() }()
 	_, chans, reqs, err := cryptossh.NewServerConn(conn, cfg)
 	if err != nil {
@@ -253,11 +266,11 @@ func serveSSH(conn net.Conn, cfg *cryptossh.ServerConfig, handler func(string) (
 		if err != nil {
 			return
 		}
-		go handleSession(ch, requests, handler)
+		go handleSession(ch, requests, handler, stream)
 	}
 }
 
-func handleSession(ch cryptossh.Channel, requests <-chan *cryptossh.Request, handler func(string) ([]byte, uint32)) {
+func handleSession(ch cryptossh.Channel, requests <-chan *cryptossh.Request, handler func(string) ([]byte, uint32), stream func(cryptossh.Channel)) {
 	defer func() { _ = ch.Close() }()
 	for req := range requests {
 		if req.Type != "exec" {
@@ -277,6 +290,10 @@ func handleSession(ch cryptossh.Channel, requests <-chan *cryptossh.Request, han
 		}
 		if req.WantReply {
 			_ = req.Reply(true, nil)
+		}
+		if stream != nil {
+			stream(ch)
+			return
 		}
 		out, code := handler(payload.Command)
 		_, _ = ch.Write(out)

@@ -1,0 +1,7 @@
+cwd=backend
+$ /Users/bingooyong/Code/01Code/github.com/bingooyong/AIHostSecurityInspector/build/tools/golangci-lint run --timeout=3m ./internal/transport/ssh/... ./internal/orchestrator/...
+exit=0
+stdout:
+0 issues.
+
+stderr:

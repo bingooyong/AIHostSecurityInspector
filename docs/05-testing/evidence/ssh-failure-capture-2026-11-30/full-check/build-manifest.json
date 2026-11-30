@@ -1,0 +1,71 @@
+{
+  "schema_version": "build-manifest-v1",
+  "binary_name": "hostsec",
+  "version": "0.1.0-dev",
+  "source_commit": "7d10ffc960ba7fc8f75b4ada9231067e91551616",
+  "source_tree_hash": "a8846609aed2d31906c8b10cc45ff09dcba41d535dee637f41c97197e0da73a8",
+  "dirty": true,
+  "workspace_dirty": true,
+  "go_version": "go1.27.4",
+  "cgo": false,
+  "cgo_enabled": false,
+  "build_flags": [
+    "-trimpath",
+    "-ldflags",
+    "-buildid= -X github.com/bingooyong/AIHostSecurityInspector/backend/internal/cli.Version=0.1.0-dev"
+  ],
+  "ldflags": "-buildid= -X github.com/bingooyong/AIHostSecurityInspector/backend/internal/cli.Version=0.1.0-dev",
+  "reproducible_linux_amd64_sha256": "3f396bd6572748ed3725fff32285ce6ebca58953a4f85a28c38f9d67572e51c8",
+  "artifacts": [
+    {
+      "binary_name": "hostsec",
+      "goos": "linux",
+      "goarch": "amd64",
+      "bytes": 22875120,
+      "sha256": "3f396bd6572748ed3725fff32285ce6ebca58953a4f85a28c38f9d67572e51c8",
+      "path": "build/hostsec-linux-amd64",
+      "validation": "CROSS_BUILD_ONLY",
+      "validation_level": "CROSS_BUILD_ONLY",
+      "runtime_version_check": "CROSS_BUILD_ONLY",
+      "version": "0.1.0-dev"
+    },
+    {
+      "binary_name": "hostsec",
+      "goos": "linux",
+      "goarch": "arm64",
+      "bytes": 21402766,
+      "sha256": "62834738353d24c8c2baddb96cb2a11d225a73c768a736436aba3e1687359329",
+      "path": "build/hostsec-linux-arm64",
+      "validation": "CROSS_BUILD_ONLY",
+      "validation_level": "CROSS_BUILD_ONLY",
+      "runtime_version_check": "CROSS_BUILD_ONLY",
+      "version": "0.1.0-dev"
+    },
+    {
+      "binary_name": "hostsec-collector",
+      "goos": "linux",
+      "goarch": "amd64",
+      "bytes": 5396055,
+      "sha256": "37e5a5712eb7d8d3287ef31f84425b70f9991b368da5ae4a926c8bdc506869f3",
+      "path": "build/hostsec-collector-linux-amd64",
+      "validation": "CROSS_BUILD_ONLY",
+      "validation_level": "CROSS_BUILD_ONLY",
+      "runtime_version_check": "NOT_RUN",
+      "version": "0.1.0"
+    },
+    {
+      "binary_name": "hostsec-collector",
+      "goos": "linux",
+      "goarch": "arm64",
+      "bytes": 5042798,
+      "sha256": "9fc8fae0ffbfa76ee1ec2c481d5d9c6c300bd3830432b1490cc6aee8f0e449da",
+      "path": "build/hostsec-collector-linux-arm64",
+      "validation": "CROSS_BUILD_ONLY",
+      "validation_level": "CROSS_BUILD_ONLY",
+      "runtime_version_check": "NOT_RUN",
+      "version": "0.1.0"
+    }
+  ],
+  "validation": "CROSS_BUILD_ONLY",
+  "validation_level": "CROSS_BUILD_ONLY"
+}

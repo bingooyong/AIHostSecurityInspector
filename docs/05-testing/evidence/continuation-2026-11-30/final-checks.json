@@ -1,0 +1,61 @@
+{
+  "status": "PASS",
+  "scope": "final Node-only CI pin static validation after27localgates; unchanged Go/scripts/schemas hashes; no remoteCI or live host acceptance",
+  "aggregate_result": "retry-2/results.json",
+  "aggregate_gate_count": 27,
+  "post_aggregate_changed_paths": [
+    ".github/workflows/ci.yml"
+  ],
+  "ci_node": "24.14.0",
+  "setup_node_sha": "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+  "checks": [
+    {
+      "check": "baseline",
+      "command": [
+        "python3",
+        "scripts/validate_baseline.py"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: 48 acyclic task contracts, 22 unchanged source files, 65 local document links\n",
+      "stderr": ""
+    },
+    {
+      "check": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "check": "protected-history",
+      "command": [
+        "git",
+        "diff",
+        "--name-only",
+        "--",
+        "docs/AI-Host-Security-Inspector-V1.0",
+        "docs/05-testing/evidence/bootstrap",
+        "docs/05-testing/evidence/layout-migration"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "check": "e2e-port-18080-cleanup",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "check": "e2e-port-4173-cleanup",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

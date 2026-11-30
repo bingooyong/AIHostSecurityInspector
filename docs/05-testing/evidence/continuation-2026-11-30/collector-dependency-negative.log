@@ -1,0 +1,10 @@
+cwd=.
+mutation=Go overlay adds net/http import to standalone Collector main; no workspace source edited
+GOFLAGS=-overlay=/var/folders/sh/9mz02c2x52gcpgcyy3rrt6440000gn/T/hostsec-collector-import-j0q_48em/overlay.json
+$ python3 scripts/check_collector.py --deps-only
+exit=1
+expected_exit=1
+stdout:
+
+stderr:
+forbidden Collector dependency: net/http

@@ -76,8 +76,12 @@
     "completion_evidence": [
       "docs/implementation/BOOTSTRAP-REPORT.md",
       "docs/implementation/REPOSITORY-LAYOUT-REPORT.md",
-      "docs/05-testing/evidence/layout-migration/results.json"
+      "docs/05-testing/evidence/layout-migration/results.json",
+      "docs/implementation/CONTINUATION-2026-11-30-REPORT.md",
+      "docs/implementation/SSH-FAILURE-CAPTURE-PLAN.md",
+      "docs/implementation/SSH-FAILURE-CAPTURE-REPORT.md",
+      "docs/security/SSH-FAILURE-CAPTURE-REVIEW.md"
     ],
-    "next_step": "WP1 local slice in PR; next HOSTSEC-08 Linux collector on fixtures after independent 04/32A/07 review. Do not claim scan_ready."
+    "next_step": "SSH failure capture slice passed27local gates and independent audit; master remainsin_progress,43BLOCKED. Next bounded resource reading/aggregation/RSS/IO limits and MCP protocol/platform identity gaps; require real dual-architecture/multihost acceptance before claiming MVP."
   }
 }

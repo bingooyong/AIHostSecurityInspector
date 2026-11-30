@@ -1,0 +1,23 @@
+cwd=backend
+$ golangci-lint run ./internal/transport/ssh/... ./internal/orchestrator/...
+exit=1
+stdout:
+internal/orchestrator/ssh_capture_test.go:72:19: Error return value of `store.Close` is not checked (errcheck)
+	defer store.Close()
+	                 ^
+internal/orchestrator/ssh_capture_test.go:84:20: Error return value of `object.Close` is not checked (errcheck)
+	defer object.Close()
+	                  ^
+internal/orchestrator/ssh_capture_test.go:187:21: Error return value of `store.Close` is not checked (errcheck)
+			defer store.Close()
+			                 ^
+internal/transport/ssh/failure_capture_test.go:39:16: Error return value of `ln.Close` is not checked (errcheck)
+	defer ln.Close()
+	              ^
+internal/transport/ssh/failure_capture_test.go:45:17: Error return value of `c.Close` is not checked (errcheck)
+			defer c.Close()
+			             ^
+5 issues:
+* errcheck: 5
+
+stderr:

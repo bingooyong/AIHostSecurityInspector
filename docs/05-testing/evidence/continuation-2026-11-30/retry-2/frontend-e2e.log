@@ -1,0 +1,25 @@
+cwd=frontend
+$ npm run e2e
+exit=0
+stdout:
+
+> hostsec-frontend@0.1.0-dev e2e
+> playwright test
+
+
+Running 2 tests using 1 worker
+
+  ✓  1 tests/e2e/console.spec.ts:6:1 › loopback API rejects missing identity, self-asserted roles, and live-scan flags (219ms)
+  ✓  2 tests/e2e/console.spec.ts:76:1 › console fetches real loopback hosts and PARTIAL jobs (915ms)
+
+  2 passed (37.6s)
+
+stderr:
+[2m[WebServer] [22m(node:86236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+[2m[WebServer] [22m(node:86291) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+(node:86337) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:86337) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

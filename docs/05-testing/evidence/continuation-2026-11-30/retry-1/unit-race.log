@@ -1,0 +1,49 @@
+cwd=backend
+$ go test -race -count=1 ./...
+exit=0
+stdout:
+?   	github.com/bingooyong/AIHostSecurityInspector/backend/cmd/hostsec	[no test files]
+?   	github.com/bingooyong/AIHostSecurityInspector/backend/cmd/hostsec-collector	[no test files]
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/adapter	1.619s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/analyzer	1.878s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/analyzer/provider	1.699s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/analyzer/redaction	2.046s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/api	5.276s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/app	2.021s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/approval	3.179s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/asset	4.217s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/audit	3.554s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/authorization	2.627s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/baseline	2.148s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/bundle	2.803s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/cli	2.783s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/collector	2.216s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/collector/linux	3.371s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/collectorcommand	2.945s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/domain	2.335s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/evidence	4.207s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/findings	2.240s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/intel	2.368s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/mcp	4.321s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/orchestrator	2.685s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/planner	1.675s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/policy	1.464s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/report	1.712s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/risk	1.506s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/rules	1.524s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/runner	2.518s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/sign	1.425s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/skillcontract	1.473s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/storage	2.128s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/tools	3.742s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/tools/clamav	2.180s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/tools/lynis	1.979s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/tools/openscap	1.934s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/tools/osquery	3.494s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/tools/yara	1.991s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/transport/mtls	1.479s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/transport/ssh	1.773s
+ok  	github.com/bingooyong/AIHostSecurityInspector/backend/internal/vulnerability	1.396s
+?   	github.com/bingooyong/AIHostSecurityInspector/backend/tools/check-boundaries	[no test files]
+
+stderr:

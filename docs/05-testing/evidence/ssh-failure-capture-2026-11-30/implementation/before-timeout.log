@@ -1,0 +1,11 @@
+cwd=backend
+$ go test -count=1 ./internal/transport/ssh -run TestRunConfiguredTimeoutCovers
+expected_exit=1
+exit=1
+--- FAIL: TestRunConfiguredTimeoutCoversCommand (0.46s)
+    failure_capture_test.go:26: configured timeout not enforced: elapsed=453.988833ms err=<nil>
+--- FAIL: TestRunConfiguredTimeoutCoversHandshake (0.45s)
+    failure_capture_test.go:60: handshake timeout not enforced: elapsed=451.182208ms err=context deadline exceeded
+FAIL
+FAIL	github.com/bingooyong/AIHostSecurityInspector/backend/internal/transport/ssh	1.360s
+FAIL

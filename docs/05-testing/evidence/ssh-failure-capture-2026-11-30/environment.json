@@ -1,0 +1,56 @@
+{
+  "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+  "commands": [
+    {
+      "command": [
+        "go",
+        "version"
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "stdout": "go version go1.27.4 darwin/arm64\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "--version"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "stdout": "v24.14.0\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "golangci-lint",
+        "version"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "stdout": "golangci-lint has version 2.15.0 built with go1.27.4 from (unknown, modified: ?, mod sum: \"h1:w94zf8HAYI7hm3164kwKsvZRuqXvY+YxeFoTbu1OLg8=\") on (unknown)\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "govulncheck",
+        "-version"
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "stdout": "Go: go1.27.4\nScanner: govulncheck@v1.6.0\nDB: https://vuln.go.dev\nDB updated: 2026-11-24 15:56:00 +0000 UTC\n\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "cyclonedx-gomod",
+        "version"
+      ],
+      "cwd": "backend",
+      "exit_code": 0,
+      "stdout": "Version:\tv1.12.0\nModuleSum:\th1:OuFUYNhnjpju7RNArOVPPchFPWNobGfhrHODDPKcgZs=\nGoVersion:\tgo1.27.4\nOS:\t\tdarwin\nArch:\t\tarm64\n",
+      "stderr": ""
+    }
+  ],
+  "runtime_scope": "process-local Node24.14.0 PATH and GOPROXY=https://proxy.golang.org; no global runtime or dependency changes"
+}

@@ -19,6 +19,8 @@ const (
 	toolsPageSize = 5
 )
 
+var errRequestTooLarge = errors.New("request too large")
+
 var allowedTools = []string{
 	"list_authorized_hosts",
 	"list_scan_profiles",
@@ -63,12 +65,16 @@ type rpcResponse struct {
 }
 
 func (s *Server) Serve(ctx context.Context, in io.Reader, out io.Writer) error {
-	reader := bufio.NewReaderSize(in, maxRequest)
+	reader := bufio.NewReaderSize(in, 4096)
 	for {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		line, err := reader.ReadBytes('\n')
+		line, err := readRequest(ctx, reader)
+		if errors.Is(err, errRequestTooLarge) {
+			// End the stream rather than draining an attacker-controlled frame.
+			return writeRPC(out, rpcResponse{JSONRPC: "2.0", Error: &rpcError{Code: -32600, Message: "request too large"}})
+		}
 		if errors.Is(err, io.EOF) {
 			if len(bytes.TrimSpace(line)) == 0 {
 				return nil
@@ -83,12 +89,6 @@ func (s *Server) Serve(ctx context.Context, in io.Reader, out io.Writer) error {
 			}
 			continue
 		}
-		if len(line) > maxRequest {
-			if writeErr := writeRPC(out, rpcResponse{JSONRPC: "2.0", Error: &rpcError{Code: -32600, Message: "request too large"}}); writeErr != nil {
-				return writeErr
-			}
-			continue
-		}
 		resp := s.handle(ctx, line)
 		if err := writeRPC(out, resp); err != nil {
 			return err
@@ -99,11 +99,32 @@ func (s *Server) Serve(ctx context.Context, in io.Reader, out io.Writer) error {
 	}
 }
 
+// readRequest bounds memory and reads at most one buffer beyond the byte
+// budget. LF separates frames and is excluded from the budget; all other
+// bytes, including whitespace, count before JSON parsing or trimming.
+func readRequest(ctx context.Context, reader *bufio.Reader) ([]byte, error) {
+	var line []byte
+	for {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		fragment, err := reader.ReadSlice('\n')
+		if len(fragment) > 0 && fragment[len(fragment)-1] == '\n' {
+			fragment = fragment[:len(fragment)-1]
+		}
+		if len(fragment) > maxRequest-len(line) {
+			return nil, errRequestTooLarge
+		}
+		line = append(line, fragment...)
+		if !errors.Is(err, bufio.ErrBufferFull) {
+			return line, err
+		}
+	}
+}
+
 func (s *Server) handle(ctx context.Context, line []byte) rpcResponse {
 	var req rpcRequest
-	dec := json.NewDecoder(bytes.NewReader(line))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&req); err != nil || req.JSONRPC != "2.0" {
+	if err := decodeStrict(line, &req); err != nil || req.JSONRPC != "2.0" {
 		return rpcResponse{JSONRPC: "2.0", Error: &rpcError{Code: -32700, Message: "parse error"}}
 	}
 	resp := rpcResponse{JSONRPC: "2.0", ID: req.ID}
@@ -366,7 +387,14 @@ func allowed(name string) bool {
 func decodeStrict(raw json.RawMessage, dest any) error {
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
-	return dec.Decode(dest)
+	if err := dec.Decode(dest); err != nil {
+		return err
+	}
+	var extra any
+	if err := dec.Decode(&extra); !errors.Is(err, io.EOF) {
+		return errors.New("expected exactly one JSON document")
+	}
+	return nil
 }
 
 func writeRPC(out io.Writer, resp rpcResponse) error {

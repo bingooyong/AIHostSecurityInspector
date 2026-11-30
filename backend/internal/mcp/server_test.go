@@ -4,8 +4,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
+	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -99,6 +102,178 @@ func TestMCPFixtureInspectIdempotencyAndCrossZone(t *testing.T) {
 	if !strings.Contains(blocked, "AUTH_DENIED") {
 		t.Fatalf("auditor ran a scan: %s", blocked)
 	}
+}
+
+// The frame budget includes all bytes before LF, including whitespace. LF is
+// framing and does not count; the final frame may also end at EOF.
+func TestMCPRequestFrameBudget(t *testing.T) {
+	const request = `{"jsonrpc":"2.0","id":1,"method":"ping"}`
+	for _, size := range []int{maxRequest - 1, maxRequest, maxRequest + 1} {
+		for _, ending := range []string{"\n", ""} {
+			t.Run(strconv.Itoa(size)+"/newline="+strconv.FormatBool(ending != ""), func(t *testing.T) {
+				srv := &Server{initialized: true}
+				input := strings.Repeat(" ", size-len(request)) + request + ending
+				var response rpcResponse
+				if err := json.Unmarshal([]byte(callRaw(t, srv, input)), &response); err != nil {
+					t.Fatal(err)
+				}
+				if size <= maxRequest {
+					if response.Error != nil {
+						t.Fatalf("in-budget frame rejected: %+v", response.Error)
+					}
+				} else if response.Error == nil || response.Error.Message != "request too large" {
+					t.Fatalf("oversized frame accepted: %+v", response)
+				}
+			})
+		}
+	}
+}
+
+func TestMCPOversizedUnterminatedInputStopsReading(t *testing.T) {
+	// Generate the stream on demand so the fixture itself does not allocate the
+	// oversized request. A rejected frame must not be drained to find a newline.
+	in := &generatedInput{remaining: 8 * maxRequest}
+	var out bytes.Buffer
+	if err := (&Server{}).Serve(context.Background(), in, &out); err != nil {
+		t.Fatal(err)
+	}
+	if in.consumed > maxRequest+4096 {
+		t.Fatalf("read %d bytes before rejecting a %d-byte budget", in.consumed, maxRequest)
+	}
+	if strings.Count(out.String(), "\n") != 1 || !strings.Contains(out.String(), "request too large") {
+		t.Fatalf("expected one bounded error response: %s", out.String())
+	}
+}
+
+func TestMCPOversizedFrameEndsStreamBeforeToolDispatch(t *testing.T) {
+	const request = `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"plan_host_scan","arguments":{"host_id":"linux-test-001","profile":"quick"}}}`
+	srv := testServer(t, "operator-alice")
+	_ = call(t, srv, `{"jsonrpc":"2.0","id":0,"method":"ping"}`+"\n")
+	raw := callRaw(t, srv, strings.Repeat("x", maxRequest+1)+"\n"+request+"\n")
+	if strings.Count(raw, "\n") != 1 || !strings.Contains(raw, "request too large") {
+		t.Fatalf("oversized frame did not terminate the stream: %s", raw)
+	}
+	plan := decodeTool[app.PlanRecord](t, call(t, srv, request+"\n"))
+	if plan.PlanID != "plan-1" {
+		t.Fatalf("request after oversized frame dispatched a tool: next plan = %s", plan.PlanID)
+	}
+}
+
+func TestMCPRejectsTrailingJSONBeforeToolDispatch(t *testing.T) {
+	const request = `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"plan_host_scan","arguments":{"host_id":"linux-test-001","profile":"quick"}}}`
+	for _, suffix := range []string{` {"extra":true}`, " private-input"} {
+		t.Run(suffix, func(t *testing.T) {
+			srv := testServer(t, "operator-alice")
+			raw := call(t, srv, request+suffix+"\n")
+			var response rpcResponse
+			if err := json.Unmarshal([]byte(raw), &response); err != nil {
+				t.Fatal(err)
+			}
+			if response.Error == nil || response.Error.Code != -32700 || strings.Contains(raw, "private-input") {
+				t.Fatalf("trailing input did not produce a safe parse error: %s", raw)
+			}
+			plan := decodeTool[app.PlanRecord](t, call(t, srv, request+"\n"))
+			if plan.PlanID != "plan-1" {
+				t.Fatalf("rejected request dispatched a tool: next plan = %s", plan.PlanID)
+			}
+		})
+	}
+}
+
+func TestDecodeStrictRequiresOneDocument(t *testing.T) {
+	for _, raw := range []string{`{"name":"ok"}`, "{\"name\":\"ok\"} \t\r\n", `{"name":"ok"} {}`, `{"name":"ok"} garbage`} {
+		var value struct {
+			Name string `json:"name"`
+		}
+		err := decodeStrict(json.RawMessage(raw), &value)
+		valid := raw == `{"name":"ok"}` || strings.HasSuffix(raw, "\r\n")
+		if (err == nil) != valid {
+			t.Errorf("decodeStrict(%q) = %v, valid=%t", raw, err, valid)
+		}
+	}
+}
+
+func TestMCPFragmentedMultipleFrames(t *testing.T) {
+	const input = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}\n\n{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"ping\"}"
+	for _, chunk := range []int{1, 3} {
+		t.Run(strconv.Itoa(chunk), func(t *testing.T) {
+			var out bytes.Buffer
+			err := (&Server{initialized: true}).Serve(context.Background(), &fragmentedInput{Reader: strings.NewReader(input), chunk: chunk}, &out)
+			if err != nil {
+				t.Fatal(err)
+			}
+			lines := strings.Split(strings.TrimSpace(out.String()), "\n")
+			if len(lines) != 2 {
+				t.Fatalf("expected two responses: %s", out.String())
+			}
+			for _, line := range lines {
+				var response rpcResponse
+				if err := json.Unmarshal([]byte(line), &response); err != nil || response.Error != nil {
+					t.Fatalf("invalid ping response: %s (%v)", line, err)
+				}
+			}
+		})
+	}
+}
+
+func TestMCPCanceledBeforeRead(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	in := &generatedInput{remaining: 8 * maxRequest}
+	var out bytes.Buffer
+	err := (&Server{}).Serve(ctx, in, &out)
+	if !errors.Is(err, context.Canceled) || in.consumed != 0 || out.Len() != 0 {
+		t.Fatalf("canceled request consumed input or wrote output: err=%v bytes=%d output=%q", err, in.consumed, out.String())
+	}
+}
+
+func TestMCPCanceledBetweenInputFragments(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	generated := &generatedInput{remaining: 8 * maxRequest}
+	in := &cancelingInput{Reader: generated, cancel: cancel}
+	var out bytes.Buffer
+	err := (&Server{}).Serve(ctx, in, &out)
+	if !errors.Is(err, context.Canceled) || generated.consumed > 4096 || out.Len() != 0 {
+		t.Fatalf("cancellation was not observed between fragments: err=%v bytes=%d output=%q", err, generated.consumed, out.String())
+	}
+}
+
+type generatedInput struct {
+	remaining int
+	consumed  int
+}
+
+func (r *generatedInput) Read(p []byte) (int, error) {
+	if r.remaining == 0 {
+		return 0, io.EOF
+	}
+	n := min(len(p), r.remaining)
+	for i := range p[:n] {
+		p[i] = 'x'
+	}
+	r.remaining -= n
+	r.consumed += n
+	return n, nil
+}
+
+type fragmentedInput struct {
+	io.Reader
+	chunk int
+}
+
+func (r *fragmentedInput) Read(p []byte) (int, error) {
+	return r.Reader.Read(p[:min(len(p), r.chunk)])
+}
+
+type cancelingInput struct {
+	io.Reader
+	cancel context.CancelFunc
+}
+
+func (r *cancelingInput) Read(p []byte) (int, error) {
+	r.cancel()
+	return r.Reader.Read(p)
 }
 
 func testServer(t *testing.T, principal string) *Server {

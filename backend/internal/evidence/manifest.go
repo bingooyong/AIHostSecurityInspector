@@ -144,28 +144,44 @@ func (s *Store) Verify(ctx context.Context, scanID string) (VerificationReport, 
 		report.Mismatches = append(report.Mismatches, "scan_id")
 		return report, nil
 	}
+	items, listErr := s.db.ListEvidence(ctx, scanID)
+	if listErr != nil {
+		return report, listErr
+	}
+	byID := make(map[string]domain.Evidence, len(items))
+	for _, ev := range items {
+		byID[ev.EvidenceID] = ev
+	}
+	failed := map[string]bool{}
+	verifiedObjects := map[string]map[string]bool{}
 	seen := map[string]struct{}{}
 	for _, entry := range man.Entries {
 		seen[entry.ObjectID] = struct{}{}
 		path, pathErr := s.objectPath(entry.ObjectID)
+		if _, ok := byID[entry.EvidenceID]; !ok {
+			report.Mismatches = append(report.Mismatches, entry.ObjectID)
+			continue
+		}
 		if pathErr != nil {
 			report.Missing = append(report.Missing, entry.ObjectID)
+			failed[entry.EvidenceID] = true
 			continue
 		}
 		info, statErr := os.Lstat(path)
 		if statErr != nil {
 			report.Missing = append(report.Missing, entry.ObjectID)
-			_ = s.db.MarkIntegrityFailed(ctx, entry.EvidenceID)
+			failed[entry.EvidenceID] = true
 			continue
 		}
 		if info.Mode()&os.ModeSymlink != 0 {
 			report.Mismatches = append(report.Mismatches, entry.ObjectID)
-			_ = s.db.MarkIntegrityFailed(ctx, entry.EvidenceID)
+			failed[entry.EvidenceID] = true
 			continue
 		}
 		file, openErr := os.Open(path)
 		if openErr != nil {
 			report.Missing = append(report.Missing, entry.ObjectID)
+			failed[entry.EvidenceID] = true
 			continue
 		}
 		sum := sha256.New()
@@ -173,17 +189,40 @@ func (s *Store) Verify(ctx context.Context, scanID string) (VerificationReport, 
 		_ = file.Close()
 		if copyErr != nil {
 			report.Mismatches = append(report.Mismatches, entry.ObjectID)
+			failed[entry.EvidenceID] = true
 			continue
 		}
 		digest := hex.EncodeToString(sum.Sum(nil))
 		if n != entry.Size || digest != entry.SHA256 {
 			report.Mismatches = append(report.Mismatches, entry.ObjectID)
-			_ = s.db.MarkIntegrityFailed(ctx, entry.EvidenceID)
+			failed[entry.EvidenceID] = true
 			continue
 		}
-		_ = s.db.MarkIntegrity(ctx, entry.EvidenceID, domain.IntegrityVerified)
+		if verifiedObjects[entry.EvidenceID] == nil {
+			verifiedObjects[entry.EvidenceID] = map[string]bool{}
+		}
+		verifiedObjects[entry.EvidenceID][entry.ObjectID] = true
 	}
-	entries, _ := os.ReadDir(filepath.Join(s.root, objectsDir))
+	// Aggregate once per evidence after every object has been examined. A later
+	// valid raw object must never erase an earlier normalized-object mismatch.
+	for _, ev := range items {
+		status := domain.IntegrityUnverified
+		if failed[ev.EvidenceID] {
+			status = domain.IntegrityFailed
+		} else {
+			objects := verifiedObjects[ev.EvidenceID]
+			if ev.RawRef != nil && ev.SHA256 != nil && ev.NormalizedSHA256 != nil && objects[*ev.RawRef] && objects["norm."+ev.EvidenceID] {
+				status = domain.IntegrityVerified
+			}
+		}
+		if err := s.db.MarkIntegrity(ctx, ev.EvidenceID, status); err != nil {
+			return report, err
+		}
+	}
+	entries, readErr := os.ReadDir(filepath.Join(s.root, objectsDir))
+	if readErr != nil {
+		return report, readErr
+	}
 	for _, entry := range entries {
 		if entry.IsDir() {
 			continue

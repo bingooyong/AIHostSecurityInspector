@@ -1,0 +1,26 @@
+cwd=backend
+$ /Users/bingooyong/Code/01Code/github.com/bingooyong/AIHostSecurityInspector/build/tools/golangci-lint run --timeout=3m ./internal/transport/ssh/... ./internal/orchestrator/...
+exit=1
+stdout:
+internal/orchestrator/ssh_capture_test.go:72:19: Error return value of `store.Close` is not checked (errcheck)
+	defer store.Close()
+	                 ^
+internal/orchestrator/ssh_capture_test.go:84:20: Error return value of `object.Close` is not checked (errcheck)
+	defer object.Close()
+	                  ^
+internal/orchestrator/ssh_capture_test.go:189:21: Error return value of `store.Close` is not checked (errcheck)
+			defer store.Close()
+			                 ^
+internal/orchestrator/ssh_capture_test.go:328:19: Error return value of `store.Close` is not checked (errcheck)
+	defer store.Close()
+	                 ^
+internal/transport/ssh/failure_capture_test.go:39:16: Error return value of `ln.Close` is not checked (errcheck)
+	defer ln.Close()
+	              ^
+internal/transport/ssh/failure_capture_test.go:45:17: Error return value of `c.Close` is not checked (errcheck)
+			defer c.Close()
+			             ^
+6 issues:
+* errcheck: 6
+
+stderr:

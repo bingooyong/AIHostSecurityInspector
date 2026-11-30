@@ -1,0 +1,9 @@
+{
+  "command": [
+    "python3",
+    "scripts/build_release.py"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 82.28836450001108,
+  "scope": "dual Linux CLI/Collector cross-build, native version injection, reproducibility; no collection"
+}
