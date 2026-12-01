@@ -297,7 +297,11 @@ func (out *Observations) readLogs(payload observationPayload) {
 			countsValid = false
 		}
 	}
-	if countsValid && countTotal == sourceEventTotal {
+	// Per-source counters and the aggregate map can differ when one source is
+	// capped or when a platform adapter reports a diagnostic-only row. Preserve
+	// validated aggregate counts as observations; lower-bound semantics and the
+	// source states remain visible to the reader.
+	if countsValid && countTotal >= sourceEventTotal {
 		for key, count := range rec.Counts {
 			out.Logs.EventRecordCounts[key] = count
 		}
